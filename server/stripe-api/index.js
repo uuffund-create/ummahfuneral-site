@@ -10,7 +10,9 @@
 //                                  add optional donations, one to the funeral fund (we
 //                                  suggest $10) and one to support the platform, charged
 //                                  once with the same card. Joining also sends how many
-//                                  people are on their account (householdSize)
+//                                  people are on their account (householdSize) and the
+//                                  name and relationship of each person they add
+//                                  (householdMembers)
 //   POST /card/done   contributor  after Stripe confirms: makes it the main card
 //   GET  /card        contributor  saved card, unpaid funeral shares and credit
 //   POST /share/pay   contributor  pay an unpaid funeral share (returns its client secret)
@@ -71,6 +73,9 @@ const MIN_NET_CENTS = 18; // withFee(18) = 50c, the smallest card charge Stripe 
 // People on one account: the contributor plus up to 19 people in their household.
 // Keep the same as MAX_PEOPLE in index.html and admin.html.
 const MAX_PEOPLE = 20;
+// How a household member is related to the contributor (the join form's menu).
+// Keep the same as RELATIONSHIPS in index.html and admin.html.
+const RELATIONSHIPS = ['spouse', 'son', 'daughter', 'father', 'mother', 'brother', 'sister', 'grandparent', 'grandchild', 'in_law', 'other'];
 const DAY = 86400;
 const HOUR = 3600;
 // The same funeral name charged again within 30 days is the same funeral:
@@ -341,8 +346,8 @@ async function findCustomer(mode, user, expandCard) {
 }
 
 // How many people a contributor's account pays for: they chose it when joining
-// (the contributor plus their household, no other details). It is kept on their
-// Stripe customer as metadata.householdSize, 2 to 20; missing means 1.
+// (the contributor plus their household). It is kept on their Stripe customer as
+// metadata.householdSize, 2 to 20; missing means 1.
 // You can change it by hand in the Stripe dashboard (Customers > the person > Metadata).
 function peopleOn(customer) {
   const n = Number(customer && customer.metadata && customer.metadata.householdSize);
@@ -359,15 +364,63 @@ function householdSizeFrom(value) {
   return n;
 }
 
-async function findOrCreateCustomer(mode, user, name, householdSize) {
+// The name and relationship of each person they add, sent when joining: one for
+// each person after the contributor (person 2, 3, ...). Kept on their Stripe
+// customer as metadata.member2, member3, ..., each like
+// {"name":"Fatima Siddiqui","relationship":"spouse"}, so the admin page can show
+// who is covered. Null when not sent (a page from before names were asked for).
+const MEMBERS_ERROR = 'Please give the name and relationship of each person you add.';
+function householdMembersFrom(value, householdSize) {
+  if (value === undefined || value === null) return null;
+  const want = (householdSize || 1) - 1;
+  if (!Array.isArray(value) || value.length !== want) throw httpError(400, MEMBERS_ERROR);
+  return value.map((m) => {
+    const name = cleanText(m && m.name, 100);
+    const relationship = String((m && m.relationship) || '');
+    if (!name || !RELATIONSHIPS.includes(relationship)) throw httpError(400, MEMBERS_ERROR);
+    return { name, relationship };
+  });
+}
+
+// The people on an account after the contributor, as saved when they joined:
+// [{ name, relationship }] for person 2, 3, ...; '' where nothing was saved
+// (accounts from before names were asked for).
+function membersOn(customer) {
+  const meta = (customer && customer.metadata) || {};
+  const list = [];
+  for (let i = 2; i <= peopleOn(customer); i += 1) {
+    let m = null;
+    try { m = JSON.parse(meta[`member${i}`] || 'null'); } catch (_) { m = null; }
+    list.push({
+      name: m && typeof m.name === 'string' ? m.name : '',
+      relationship: m && RELATIONSHIPS.includes(m.relationship) ? m.relationship : ''
+    });
+  }
+  return list;
+}
+
+function memberMetadata(members) {
+  const meta = {};
+  members.forEach((m, i) => { meta[`member${i + 2}`] = JSON.stringify({ name: m.name, relationship: m.relationship }); });
+  return meta;
+}
+
+async function findOrCreateCustomer(mode, user, name, householdSize, members) {
   const found = await findCustomer(mode, user, false);
-  // The number of people is saved once, when they join, and the site never
-  // changes it after that (so nobody can lower it later to pay less).
-  const people = householdSize > 1 ? { householdSize: String(householdSize) } : null;
+  // The number of people, and who they are, is saved once, when they join, and the
+  // site never changes it after that (so nobody can lower it later to pay less).
+  const people = householdSize > 1
+    ? Object.assign({ householdSize: String(householdSize) }, members && members.length ? memberMetadata(members) : {})
+    : null;
   if (found) {
     const update = {};
+    const had = found.metadata || {};
     if (name && !found.name) update.name = name;
-    if (people && !(found.metadata && found.metadata.householdSize)) update.metadata = people;
+    if (people && !had.householdSize) update.metadata = people;
+    // The card step tried again after a page that saved only the number: add the names.
+    else if (members && members.length && !had.member2 && Number(had.householdSize) === members.length + 1) {
+      update.metadata = memberMetadata(members);
+    }
     return Object.keys(update).length ? stripe(mode, 'POST', `/customers/${found.id}`, update) : found;
   }
   return stripe(mode, 'POST', '/customers', {
@@ -741,9 +794,11 @@ async function startCardStep(mode, req) {
   const donation = fund + platform;
   if (donation > DONATION_MAX_CENTS) throw httpError(400, 'Please choose donations of $10,000 or less in total.');
   const name = cleanText(body.name, 100);
-  // Sent when joining: how many people are on their account, including them.
+  // Sent when joining: how many people are on their account, including them,
+  // and the name and relationship of each person they add.
   const householdSize = householdSizeFrom(body.householdSize);
-  const customer = await findOrCreateCustomer(mode, user, name, householdSize);
+  const members = householdMembersFrom(body.householdMembers, householdSize);
+  const customer = await findOrCreateCustomer(mode, user, name, householdSize, members);
   const metadata = { firebaseUID: user.uid, source: 'ummahfuneral.org' };
 
   if (!donation) {
@@ -811,7 +866,7 @@ function owedView(pi, now) {
 async function cardStatus(mode, req) {
   const user = await requireUser(req);
   const customer = await findCustomer(mode, user, true);
-  if (!customer) return { card: null, joinPaid: false, owed: [], creditCents: 0, people: 1 };
+  if (!customer) return { card: null, joinPaid: false, owed: [], creditCents: 0, people: 1, members: [] };
   const card = await ensureDefaultCard(mode, customer);
   const intents = await customerIntents(mode, customer.id);
   const joinPaid = await joinDonationPaid(mode, customer, intents);
@@ -819,7 +874,7 @@ async function cardStatus(mode, req) {
   const owed = intents
     .filter((pi) => isOwedShare(pi) && now - pi.created < SHOW_OWED_SECONDS)
     .map((pi) => owedView(pi, now));
-  return { card, joinPaid, owed, creditCents: creditFrom(intents), people: peopleOn(customer) };
+  return { card, joinPaid, owed, creditCents: creditFrom(intents), people: peopleOn(customer), members: membersOn(customer) };
 }
 
 // The contributor pays a declined share themselves (any card; it is saved).
@@ -897,7 +952,7 @@ async function adminCards(mode, req) {
     if (entry.customer.metadata.hasCredit === 'yes') {
       creditCents = creditFrom(await customerIntents(mode, entry.customer.id));
     }
-    cards[uid] = { card: entry.card, joinPaid: entry.joinPaid, creditCents, people: peopleOn(entry.customer) };
+    cards[uid] = { card: entry.card, joinPaid: entry.joinPaid, creditCents, people: peopleOn(entry.customer), members: membersOn(entry.customer) };
   });
   return { cards };
 }
@@ -1374,7 +1429,7 @@ async function handler(req, res) {
 
 exports.stripeApi = handler;
 // For tests.
-exports._internals = { withFee, creditFrom, creditToUse, dueStep, shareEmail, caseIdFor, memberReason, peopleOn, householdSizeFrom, MAX_PEOPLE };
+exports._internals = { withFee, creditFrom, creditToUse, dueStep, shareEmail, caseIdFor, memberReason, peopleOn, householdSizeFrom, MAX_PEOPLE, householdMembersFrom, membersOn, memberMetadata, RELATIONSHIPS };
 try {
   // Registers the function when running on Google Cloud.
   require('@google-cloud/functions-framework').http('stripeApi', handler);
