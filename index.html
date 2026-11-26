@@ -4607,6 +4607,7 @@
             <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
           </button>
         </div>
+        <p class="join-note" id="mf-password-error" role="alert" style="display:none; color:#b3554a;"></p>
         <p class="join-note" data-i18n="join_note_password">You'll use your email and this password to log in later and update your payment method.</p>
 
         <!-- People in your household (optional): how many, and the name and relationship of
@@ -8652,7 +8653,12 @@ window.uuffundsCreateAccount = async function (data) {
   if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = T('p_setting_up', 'Setting up your account…'); }
   try {
     const email = data.email.trim().toLowerCase();
-    const cred = await createUserWithEmailAndPassword(auth, email, data.password);
+    // The login is normally made already, when they pressed Continue on step 1 (see the
+    // step 1 check near the end of this page); then only their details are saved here.
+    const made = typeof window.uuffundsPendingAccount === 'function' ? window.uuffundsPendingAccount() : null;
+    const cred = made && made.email === email && auth.currentUser && auth.currentUser.uid === made.uid
+      ? { user: auth.currentUser }
+      : await createUserWithEmailAndPassword(auth, email, data.password);
     const donation = parseFloat(($('mf-donation-amount') || {}).value) || 0;
     const profile = {
       firstName: data.firstName,
@@ -8670,6 +8676,7 @@ window.uuffundsCreateAccount = async function (data) {
       lang: window.UUFFUNDS_CURRENT_LANG || 'en'
     };
     await setDoc(doc(db, 'contributors', cred.user.uid), profile);
+    if (typeof window.uuffundsAccountFinished === 'function') window.uuffundsAccountFinished();
     try { await sendEmailVerification(cred.user); } catch (_) { /* not critical */ }
     if (emailErr) emailErr.textContent = emailErrDefault;
     return toAccount(cred.user, profile);
@@ -10004,6 +10011,169 @@ const tr = (key, vars) => {
   }
   window.uuffundsRenderPeople = render;
   document.addEventListener('uuf:language', () => render());
+})();
+</script>
+
+<script type="module">
+/* ---- Sign-up, step 1: tell people at once if the email is taken or the password is short ----
+   Before, both only came up at the last step. Now, when Continue is pressed on step 1 and
+   the boxes are filled in, this makes the person's login (Firebase) right away, so Firebase
+   says at once if the email already has an account or the password is too short; the
+   message shows under that box and they stay on step 1. A password under 6 characters is
+   caught on the page itself (also when leaving the box). Their details and card are still
+   saved only at the last step (uuffundsCreateAccount then uses this login). If they close
+   the form before that, the new login is deleted again. Someone who left an unfinished
+   sign-up before picks it up by using the same email and password. */
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js';
+import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js';
+
+(function stepOneAccountCheck() {
+  const F = window.UUFFUNDS_FIREBASE;
+  const form = document.getElementById('join-modal-form');
+  const overlay = document.getElementById('join-modal');
+  const $ = (id) => document.getElementById(id);
+  if (!F || !form || !overlay || !$('mf-email') || !$('mf-password')) return;
+  const { auth, db } = F;
+  const step1 = form.querySelector('.modal-step[data-step="1"]');
+  const nextBtn = step1.querySelector('.modal-next');
+  const emailBox = $('mf-email');
+  const passBox = $('mf-password');
+  const emailMsg = $('mf-email-error');
+  const passMsg = $('mf-password-error');
+  const RED = '#b3554a';
+  const MIN_PASSWORD = 6; // Firebase's own minimum
+  const T = (key, english) => {
+    const all = window.UUFFUNDS_TRANSLATIONS || {};
+    const lang = window.UUFFUNDS_CURRENT_LANG || 'en';
+    return (all[lang] && all[lang][key]) || english;
+  };
+  const MSG = {
+    inUse: () => T('fb_email_in_use', 'An account with this email already exists. Try logging in instead, or use a different email.'),
+    weak: () => T('fb_weak_password', 'Please choose a password with at least 6 characters.'),
+    badEmail: () => T('fb_invalid_email', 'Please enter a valid email address.'),
+    network: () => T('fb_network', 'Could not reach the server. Check your connection and try again.'),
+    tooMany: () => T('fb_too_many', 'Too many attempts. Please wait a few minutes and try again.'),
+    other: () => T('p_generic_error', 'Something went wrong. Please try again.')
+  };
+
+  let pending = null; // { uid, email, password }: the login made for this sign-up, details not saved yet
+  let busy = false;
+  let passThrough = false; // our own Continue click after the check
+  window.uuffundsPendingAccount = () => (pending ? { uid: pending.uid, email: pending.email } : null);
+  window.uuffundsAccountFinished = () => { pending = null; };
+
+  function say(msgEl, box, text) {
+    msgEl.textContent = text;
+    msgEl.style.display = text ? 'block' : 'none';
+    box.style.borderColor = text ? RED : '';
+  }
+  emailBox.addEventListener('input', () => say(emailMsg, emailBox, ''));
+  passBox.addEventListener('input', () => { if (!passBox.value || passBox.value.length >= MIN_PASSWORD) say(passMsg, passBox, ''); });
+  passBox.addEventListener('blur', () => { if (passBox.value && passBox.value.length < MIN_PASSWORD) say(passMsg, passBox, MSG.weak()); });
+  document.addEventListener('uuf:language', () => {
+    if (passMsg.style.display === 'block') passMsg.textContent = MSG.weak();
+  });
+  // A new sign-up starts clean.
+  document.querySelectorAll('.js-open-join').forEach((b) => b.addEventListener('click', () => {
+    say(emailMsg, emailBox, '');
+    say(passMsg, passBox, '');
+  }));
+
+  // Boxes the form's own check stops on (it marks them itself): no login is made then.
+  function othersMissing() {
+    return Array.from(step1.querySelectorAll('input[required]')).some((f) => {
+      if (f.offsetParent === null) return false;
+      if (f.id === 'mf-dob') return !(window.uuffundsParseDob && window.uuffundsParseDob(f.value));
+      return !f.value.trim();
+    });
+  }
+
+  // Delete the login made for an unfinished sign-up.
+  async function dropPending() {
+    const p = pending;
+    pending = null;
+    if (!p) return;
+    try {
+      if (auth.currentUser && auth.currentUser.uid === p.uid) await auth.currentUser.delete();
+    } catch (_) {
+      try { await signOut(auth); } catch (__) { /* nothing more to do */ }
+    }
+  }
+
+  // Makes the login; returns [box, message] when something stops it, or null when it is ready.
+  async function makeLogin(email, password) {
+    if (pending && pending.email === email && pending.password === password
+        && auth.currentUser && auth.currentUser.uid === pending.uid) return null; // made already
+    await dropPending(); // they went back and changed the email or password
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      pending = { uid: cred.user.uid, email, password };
+      return null;
+    } catch (err) {
+      const code = (err && err.code) || '';
+      if (code === 'auth/email-already-in-use') {
+        // Their own unfinished sign-up from before? The same email and password pick it up.
+        try {
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+          const snap = await getDoc(doc(db, 'contributors', cred.user.uid));
+          if (!snap.exists()) {
+            pending = { uid: cred.user.uid, email, password };
+            return null;
+          }
+        } catch (_) { /* another password: an account that is not theirs to pick up */ }
+        return ['email', MSG.inUse()];
+      }
+      if (code === 'auth/weak-password' || code === 'auth/password-does-not-meet-requirements') return ['password', MSG.weak()];
+      if (code === 'auth/invalid-email') return ['email', MSG.badEmail()];
+      if (code === 'auth/network-request-failed') return ['email', MSG.network()];
+      if (code === 'auth/too-many-requests') return ['email', MSG.tooMany()];
+      return ['email', MSG.other()];
+    }
+  }
+
+  async function check(e) {
+    if (passThrough) { passThrough = false; return; }
+    if (step1.hidden || e.defaultPrevented) return; // the household check already stopped it
+    if (typeof window.uuffundsHouseholdCheck === 'function' && !window.uuffundsHouseholdCheck()) return;
+    if (othersMissing()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (busy) return;
+    const email = emailBox.value.trim().toLowerCase();
+    const password = passBox.value;
+    if (password.length < MIN_PASSWORD) { say(passMsg, passBox, MSG.weak()); passBox.focus(); return; }
+    if (!emailBox.checkValidity() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say(emailMsg, emailBox, MSG.badEmail()); emailBox.focus(); return; }
+    busy = true;
+    const label = nextBtn.textContent;
+    nextBtn.disabled = true;
+    nextBtn.textContent = T('p_processing', 'Processing…');
+    let problem = null;
+    try {
+      problem = await makeLogin(email, password);
+    } finally {
+      busy = false;
+      nextBtn.disabled = false;
+      nextBtn.textContent = label;
+    }
+    if (problem) {
+      const [where, text] = problem;
+      if (where === 'password') { say(passMsg, passBox, text); passBox.focus(); }
+      else { say(emailMsg, emailBox, text); emailBox.focus(); }
+      return;
+    }
+    say(emailMsg, emailBox, '');
+    say(passMsg, passBox, '');
+    passThrough = true;
+    nextBtn.click(); // on to step 2, through the form's own checks
+  }
+  overlay.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('.modal-next') && step1.contains(e.target)) check(e);
+  }, true);
+  overlay.addEventListener('submit', (e) => { if (!step1.hidden) check(e); }, true);
+
+  // The form closed before the last step: delete the login made for it.
+  new MutationObserver(() => { if (overlay.hidden && pending) dropPending(); })
+    .observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
 })();
 </script>
 
