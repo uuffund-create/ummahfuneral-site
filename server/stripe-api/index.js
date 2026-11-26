@@ -32,6 +32,12 @@
 //   POST /tasks/reminders          Google Cloud Scheduler only (every 15 minutes): same
 //   POST /report                   anyone: a death report or a funeral home invoice, emailed
 //                                  straight to the fund's inbox with any documents attached
+//   POST /account     contributor  My Account > Edit my details: change their name, phone
+//                                  number, date of birth and the people on their account
+//                                  (add, change or remove someone). Each change is added,
+//                                  with its date, to the "changes" list on their record
+//   POST /admin/remove-member      admin only: takes one person off a contributor's account
+//                                  (also added to their "changes" list, as done by the fund)
 //
 // What the site's terms promise when a card is declined (and what this does):
 //   - the share is reassigned right away across the other contributors, so the
@@ -50,9 +56,12 @@
 //   RESEND_API_KEY           re_...  (resend.com; sends the reminder emails)
 // Every request says which Stripe mode to use with ?mode=live or ?mode=test.
 //
-// Where things are recorded: only in Stripe (payment metadata), so there is no
-// second database to keep in step. Credit is worked out from the payments
-// themselves, so it can never be counted twice.
+// Where things are recorded: payments, and the people on each account, only in
+// Stripe (metadata), so there is no second database to keep in step. Credit is
+// worked out from the payments themselves, so it can never be counted twice.
+// A contributor's own details (name, phone, date of birth) are in Firestore, where
+// the site saved them at sign-up; edits to them, and the dated list of every change
+// to the account, are written there by this server (see "contributor records").
 
 const crypto = require('node:crypto');
 
@@ -346,9 +355,10 @@ async function findCustomer(mode, user, expandCard) {
 }
 
 // How many people a contributor's account pays for: they chose it when joining
-// (the contributor plus their household). It is kept on their Stripe customer as
-// metadata.householdSize, 2 to 20; missing means 1.
-// You can change it by hand in the Stripe dashboard (Customers > the person > Metadata).
+// (the contributor plus their household), and can change it in My Account (POST
+// /account). It is kept on their Stripe customer as metadata.householdSize, 1 to 20;
+// missing means 1. You can also change it by hand in the Stripe dashboard (Customers >
+// the person > Metadata), but then it is not in their history of changes.
 function peopleOn(customer) {
   const n = Number(customer && customer.metadata && customer.metadata.householdSize);
   return Number.isInteger(n) && n >= 1 && n <= MAX_PEOPLE ? n : 1;
@@ -382,33 +392,46 @@ function householdMembersFrom(value, householdSize) {
   });
 }
 
-// The people on an account after the contributor, as saved when they joined:
-// [{ name, relationship }] for person 2, 3, ...; '' where nothing was saved
-// (accounts from before names were asked for).
+// The people on an account after the contributor: [{ name, relationship }] for
+// person 2, 3, ...; '' where nothing was saved (accounts from before names were
+// asked for). People added later in My Account also have since (when they were
+// added), and anyone whose name or relationship was changed later has edited (when),
+// both in seconds since 1970; the pages show these dates next to the names. Names
+// are tidied (extra spaces), the same way the pages send them, so a name typed by
+// hand in the Stripe dashboard still matches.
 function membersOn(customer) {
   const meta = (customer && customer.metadata) || {};
   const list = [];
   for (let i = 2; i <= peopleOn(customer); i += 1) {
     let m = null;
     try { m = JSON.parse(meta[`member${i}`] || 'null'); } catch (_) { m = null; }
-    list.push({
-      name: m && typeof m.name === 'string' ? m.name : '',
+    const person = {
+      name: m && typeof m.name === 'string' ? cleanText(m.name, 100) : '',
       relationship: m && RELATIONSHIPS.includes(m.relationship) ? m.relationship : ''
-    });
+    };
+    if (m && Number.isInteger(m.since) && m.since > 0) person.since = m.since;
+    if (m && Number.isInteger(m.edited) && m.edited > 0) person.edited = m.edited;
+    list.push(person);
   }
   return list;
 }
 
 function memberMetadata(members) {
   const meta = {};
-  members.forEach((m, i) => { meta[`member${i + 2}`] = JSON.stringify({ name: m.name, relationship: m.relationship }); });
+  members.forEach((m, i) => {
+    const saved = { name: m.name, relationship: m.relationship };
+    if (m.since) saved.since = m.since;
+    if (m.edited) saved.edited = m.edited;
+    meta[`member${i + 2}`] = JSON.stringify(saved);
+  });
   return meta;
 }
 
 async function findOrCreateCustomer(mode, user, name, householdSize, members) {
   const found = await findCustomer(mode, user, false);
-  // The number of people, and who they are, is saved once, when they join, and the
-  // site never changes it after that (so nobody can lower it later to pay less).
+  // The number of people, and who they are, is saved here once, when they join. After
+  // that it changes only through My Account's "Edit my details" (POST /account) or the
+  // admin page (POST /admin/remove-member), which add each change to their history.
   const people = householdSize > 1
     ? Object.assign({ householdSize: String(householdSize) }, members && members.length ? memberMetadata(members) : {})
     : null;
@@ -430,7 +453,150 @@ async function findOrCreateCustomer(mode, user, name, householdSize, members) {
   });
 }
 
-const cardOf = (pm) => (pm && pm.card ? { brand: pm.card.brand, last4: pm.card.last4 } : null);
+// Saves the people after the contributor on their Stripe customer (householdSize and
+// member2, member3, ...; keys no longer used are emptied, which deletes them), and their
+// new name if it changed. Makes the customer if they have none yet in this mode.
+async function saveMembers(mode, user, customer, members, name) {
+  const metadata = Object.assign({ householdSize: String(members.length + 1) }, memberMetadata(members));
+  for (let i = members.length + 2; i <= MAX_PEOPLE; i += 1) metadata[`member${i}`] = '';
+  if (customer) {
+    return stripe(mode, 'POST', `/customers/${customer.id}`, name ? { name, metadata } : { metadata });
+  }
+  const filled = Object.fromEntries(Object.entries(metadata).filter(([, v]) => v !== ''));
+  return stripe(mode, 'POST', '/customers', {
+    email: user.email,
+    name: name || undefined,
+    metadata: Object.assign({ firebaseUID: user.uid, source: 'ummahfuneral.org' }, filled)
+  });
+}
+
+// ---- contributor records in Firestore ---------------------------------
+// The site keeps each contributor's details in Firestore (contributors/{uid}). Its
+// security rules let people change only their own status there, so edits from My
+// Account (name, phone number, date of birth) are saved by this server instead, with the
+// project's own Google access: the default service account, which may write to Firestore
+// (security rules apply only to the website, not to this). Every change, including the
+// family members kept at Stripe, is added to the record's "changes" list with its date:
+//   { at, by: 'self' | 'admin', type, ... }
+//   type 'name' | 'phone' | 'dob':  from, to
+//   type 'member_added' | 'member_removed':  person (their number), name, relationship, mode
+//   type 'member_changed':  person, fromName, fromRelationship, name, relationship, mode
+// mode ('live' or 'test') says which Stripe the family member change was made in.
+// The person and the administrator can read the list (the rules let them read the
+// record); only this server can write it (the rules let nobody else add it, or change
+// it, from the website). The join date (joined, createdAt) is never changed here.
+const FIRESTORE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+const GOOGLE_TOKEN_URL = 'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token';
+const RECORDS_DOWN = 'Could not reach your account details just now. Please try again in a few minutes.';
+const UID_OK = /^[A-Za-z0-9_-]{1,128}$/;
+let googleToken = null; // { value, expires }
+
+// An access token for this service's Google account (Cloud Run gives one to any code it runs).
+async function googleAccessToken() {
+  if (googleToken && Date.now() < googleToken.expires) return googleToken.value;
+  let data = {};
+  try {
+    const res = await fetch(GOOGLE_TOKEN_URL, { headers: { 'Metadata-Flavor': 'Google' } });
+    data = res.ok ? await res.json() : {};
+  } catch (_) {
+    data = {};
+  }
+  if (!data || !data.access_token) throw httpError(503, RECORDS_DOWN);
+  const seconds = Number(data.expires_in) || 300;
+  googleToken = { value: data.access_token, expires: Date.now() + Math.max(30, seconds - 120) * 1000 };
+  return googleToken.value;
+}
+
+async function firestore(method, path, body) {
+  const token = await googleAccessToken();
+  let res;
+  try {
+    res = await fetch(`${FIRESTORE}${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch (_) {
+    throw httpError(503, RECORDS_DOWN);
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(`Firestore ${method} ${path} failed: ${(data.error && data.error.message) || res.status}`);
+    err.status = res.status === 404 ? 404 : 502;
+    err.firestore = (data.error && data.error.status) || ''; // FAILED_PRECONDITION: changed since it was read
+    throw err;
+  }
+  return data;
+}
+
+// Firestore's REST API wraps every value with its type.
+function fromValue(v) {
+  if (!v || typeof v !== 'object') return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('timestampValue' in v) return v.timestampValue; // ISO text
+  if ('mapValue' in v) return fieldsOf(v.mapValue.fields);
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fromValue);
+  return null;
+}
+const fieldsOf = (fields) => Object.fromEntries(Object.entries(fields || {}).map(([k, v]) => [k, fromValue(v)]));
+function toValue(x) {
+  if (x instanceof Date) return { timestampValue: x.toISOString() };
+  if (typeof x === 'string') return { stringValue: x };
+  if (typeof x === 'number') return Number.isInteger(x) ? { integerValue: String(x) } : { doubleValue: x };
+  if (typeof x === 'boolean') return { booleanValue: x };
+  if (x === null || x === undefined) return { nullValue: null };
+  if (Array.isArray(x)) return { arrayValue: { values: x.map(toValue) } };
+  return { mapValue: { fields: Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined).map(([k, v]) => [k, toValue(v)])) } };
+}
+
+const recordName = (uid) => `projects/${PROJECT_ID}/databases/(default)/documents/contributors/${uid}`;
+
+// A contributor's record: { data, raw, updateTime }, or null when there is none. data has
+// plain values (dates as ISO text); raw keeps Firestore's typed values, so the changes
+// list can be written back exactly as it was (dates stay dates).
+async function readRecord(uid) {
+  if (!UID_OK.test(uid)) return null;
+  try {
+    const d = await firestore('GET', `/contributors/${uid}`);
+    return { data: fieldsOf(d.fields), raw: d.fields || {}, updateTime: d.updateTime };
+  } catch (err) {
+    if (err.status === 404) return null;
+    throw err;
+  }
+}
+
+// Saves some fields of a record in one step: set (plain values), typed (values already in
+// Firestore's typed form) and remove (fields to delete). Nothing else on the record is
+// touched. With updateTime, only if nobody changed the record since it was read (otherwise
+// err.firestore is FAILED_PRECONDITION). Returns the record's new updateTime.
+async function writeRecord(uid, { updateTime, set = {}, typed = {}, remove = [] }) {
+  const fields = Object.assign(Object.fromEntries(Object.entries(set).map(([k, v]) => [k, toValue(v)])), typed);
+  const write = {
+    update: { name: recordName(uid), fields },
+    updateMask: { fieldPaths: [...Object.keys(fields), ...remove] },
+    currentDocument: updateTime ? { updateTime } : { exists: true }
+  };
+  const res = await firestore('POST', ':commit', { writes: [write] });
+  return (res.writeResults && res.writeResults[0] && res.writeResults[0].updateTime) || '';
+}
+
+// The changes list with new entries added: old entries exactly as stored, newest
+// MAX_CHANGES kept (a record must stay well under Firestore's 1 MiB limit).
+const MAX_CHANGES = 300;
+function changesWith(raw, entries) {
+  const old = (raw && raw.changes && raw.changes.arrayValue && raw.changes.arrayValue.values) || [];
+  return { arrayValue: { values: [...old, ...entries.map(toValue)].slice(-MAX_CHANGES) } };
+}
+
+// The "changes" list as plain JSON for the pages, oldest first, with dates as ISO text.
+const changesView = (list) => (Array.isArray(list) ? list : [])
+  .filter((c) => c && typeof c === 'object' && typeof c.type === 'string')
+  .map((c) => Object.assign({}, c, { at: c.at instanceof Date ? c.at.toISOString() : String(c.at || '') }));
+
+const cardOf =(pm) => (pm && pm.card ? { brand: pm.card.brand, last4: pm.card.last4 } : null);
 const BRANDS = { visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express', discover: 'Discover', diners: 'Diners Club', jcb: 'JCB', unionpay: 'UnionPay' };
 const cardLabel = (card) => (card ? `${BRANDS[card.brand] || 'Card'} ending ${card.last4}` : '');
 
@@ -1378,7 +1544,333 @@ async function adminOwed(mode, req) {
   return { emailReady: emailReady(), owed, paid };
 }
 
+// ---- My Account: changing their details and family members ---------------
+
+const CONFLICT = 'Your account was changed somewhere else in the meantime. Please look it over and save again.';
+const BUSY = 'Your account is being updated right now. Please try again in a moment.';
+const NO_RECORD = 'We could not find your account details. Please log out and log in again.';
+const fullNameOf = (first, last) => [first, last].filter(Boolean).join(' ').trim();
+const textOf = (value, max) => (typeof value === 'string' ? cleanText(value, max) : '');
+
+function nameFrom(value) {
+  const name = textOf(value, 100);
+  if (!name) throw httpError(400, 'Please enter your first and last name.');
+  return name;
+}
+
+// A phone number as people type it: digits, with spaces, dashes, dots, brackets or a + in front.
+function phoneFrom(value) {
+  const phone = textOf(value, 30);
+  const digits = phone.replace(/\D/g, '').length;
+  if (!/^\+?[\d\s().-]+$/.test(phone) || digits < 7 || digits > 15) throw httpError(400, 'Please enter a valid phone number.');
+  return phone;
+}
+
+// A date of birth as YYYY-MM-DD: a real date, from 1900 to today.
+function dobFrom(value) {
+  const m = typeof value === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim()) : null;
+  const d = m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
+  const ok = !!d && d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3]
+    && +m[1] >= 1900 && d.getTime() <= Date.now() + DAY * 1000;
+  if (!ok) throw httpError(400, 'Please enter a real date of birth.');
+  return m[0];
+}
+
+// The people they want after themselves, in order: [{ from, name, relationship }], where
+// from is the person's number in the list the page showed them (2, 3, ...), or 0 for
+// someone new. Anyone from that list who is left out is taken off.
+function membersWanted(value) {
+  if (!Array.isArray(value)) throw httpError(400, MEMBERS_ERROR);
+  if (value.length > MAX_PEOPLE - 1) throw httpError(400, `That's the most for one account (${MAX_PEOPLE} people).`);
+  const used = new Set();
+  return value.map((m) => {
+    if (!m || typeof m !== 'object') throw httpError(400, MEMBERS_ERROR);
+    const from = m.from === undefined || m.from === null || m.from === 0 ? 0 : m.from;
+    if (from !== 0 && !(Number.isInteger(from) && from >= 2 && from <= MAX_PEOPLE && !used.has(from))) throw httpError(400, MEMBERS_ERROR);
+    if (from) used.add(from);
+    const name = textOf(m.name, 100);
+    const relationship = typeof m.relationship === 'string' ? m.relationship : '';
+    if (!name || !RELATIONSHIPS.includes(relationship)) throw httpError(400, MEMBERS_ERROR);
+    return { from, name, relationship };
+  });
+}
+
+// True when the family members the page showed them are still the ones saved.
+const sameMembers = (seen, current) => Array.isArray(seen) && seen.length === current.length
+  && seen.every((s, i) => !!s && typeof s === 'object' && textOf(s.name, 100) === current[i].name
+    && (s.relationship === undefined || s.relationship === null ? '' : s.relationship) === current[i].relationship);
+
+// The new list of people and an entry for each change. Each person keeps when they
+// were added (since); a name or relationship that changes gets today's date as edited,
+// so the pages show it next to the name.
+function memberChanges(current, wanted, now, mode, by) {
+  const next = [];
+  const entries = [];
+  const kept = new Set();
+  const today = Math.floor(now.getTime() / 1000);
+  wanted.forEach((w) => {
+    const person = next.length + 2;
+    if (w.from) {
+      const old = current[w.from - 2];
+      if (!old) throw httpError(400, MEMBERS_ERROR);
+      kept.add(w.from);
+      const renamed = old.name !== w.name;
+      const related = old.relationship !== w.relationship;
+      const edited = renamed || related ? today : old.edited;
+      next.push(Object.assign({ name: w.name, relationship: w.relationship }, old.since ? { since: old.since } : {}, edited ? { edited } : {}));
+      if (renamed || related) {
+        entries.push({ at: now, by, type: 'member_changed', person, fromName: old.name, fromRelationship: old.relationship, name: w.name, relationship: w.relationship, mode });
+      }
+    } else {
+      next.push({ name: w.name, relationship: w.relationship, since: today });
+      entries.push({ at: now, by, type: 'member_added', person, name: w.name, relationship: w.relationship, mode });
+    }
+  });
+  current.forEach((old, i) => {
+    if (!kept.has(i + 2)) entries.push({ at: now, by, type: 'member_removed', person: i + 2, name: old.name, relationship: old.relationship, mode });
+  });
+  return { next, entries };
+}
+
+// ---- one change at a time for each account -----------------------------------
+// The family members live at Stripe and the list of changes in Firestore, and both must
+// always tell the same story. So changes to one account never overlap:
+// - on one copy of this server, they wait for each other (oneAtATime);
+// - across copies (Cloud Run can run several), a change to family members first puts a
+//   short lock on the record (editLock, only if nobody holds one), then changes Stripe,
+//   and only then saves the details and the changes list and takes the lock off, in one
+//   step. So the list never shows a change Stripe does not have. Anyone else who finds the
+//   lock waits a moment; a lock left by a copy that stopped half-way runs out by itself.
+const LOCK_SECONDS = 60;
+const LOCK_WAIT_MS = 1200;
+const LOCK_TRIES = 5;
+const queues = new Map();
+function oneAtATime(key, fn) {
+  const before = queues.get(key) || Promise.resolve();
+  const run = before.then(() => fn());
+  const tail = run.catch(() => {});
+  queues.set(key, tail);
+  tail.then(() => { if (queues.get(key) === tail) queues.delete(key); });
+  return run;
+}
+
+const sameList = (a, b) => a.length === b.length && a.every((m, i) => m.name === b[i].name && m.relationship === b[i].relationship);
+
+// Makes one change to an account (see above). plan(data, members) works out the change
+// from the record (plain values) and the family members at Stripe now, and returns
+// { now, fields, entries, members, stripeName, fullName }: the record's fields to save,
+// the new entries for its changes list, the new family members (or null when they stay
+// the same), and the name for the Stripe customer (or null). Returns
+// { changed, plan, changes } with the whole changes list for the pages.
+async function changeAccount(mode, who, plan) {
+  return oneAtATime(who.uid, async () => {
+    for (let attempt = 1; attempt <= LOCK_TRIES; attempt += 1) {
+      const record = await readRecord(who.uid);
+      if (!record) throw httpError(404, NO_RECORD);
+      const lock = record.data.editLock;
+      if (lock && Date.parse(lock.until) > Date.now()) { // another copy is saving this account
+        await sleep(LOCK_WAIT_MS);
+        continue;
+      }
+      const user = who.email ? who : { uid: who.uid, email: cleanEmail(record.data.email) };
+      const customer = user.email ? await findCustomer(mode, user, false) : null;
+      const p = plan(record.data, membersOn(customer));
+      const before = Array.isArray(record.data.changes) ? record.data.changes : [];
+      if (!p.entries.length) return { changed: false, plan: p, changes: changesView(before) };
+      const after = changesView([...before, ...p.entries]).slice(-MAX_CHANGES);
+
+      if (!p.members) { // only the record changes
+        try {
+          await writeRecord(who.uid, {
+            updateTime: record.updateTime,
+            set: Object.assign({}, p.fields, { changedAt: p.now }),
+            typed: { changes: changesWith(record.raw, p.entries) }
+          });
+        } catch (err) {
+          if (err.firestore === 'FAILED_PRECONDITION') continue;
+          throw err;
+        }
+        if (p.stripeName && customer) { // the name Stripe's emails use (the site shows the record's)
+          await stripe(mode, 'POST', `/customers/${customer.id}`, { name: p.stripeName })
+            .catch((e) => console.error(`account ${who.uid}: name not changed at Stripe:`, e.message));
+        }
+        return { changed: true, plan: p, changes: after };
+      }
+
+      // Family members change: lock, change Stripe, then save the rest and unlock.
+      const lockId = crypto.randomBytes(9).toString('hex');
+      let lockedAt;
+      try {
+        lockedAt = await writeRecord(who.uid, {
+          updateTime: record.updateTime,
+          set: { editLock: { id: lockId, until: new Date(Date.now() + LOCK_SECONDS * 1000) } }
+        });
+      } catch (err) {
+        if (err.firestore === 'FAILED_PRECONDITION') continue;
+        throw err;
+      }
+      try {
+        await saveMembers(mode, user, customer, p.members, p.stripeName || (customer ? null : p.fullName));
+      } catch (err) {
+        // A timeout can hide a change Stripe did make: look before giving up.
+        const check = await findCustomer(mode, user, false).catch(() => null);
+        if (!check || !sameList(membersOn(check), p.members)) {
+          await unlock(who.uid, lockId);
+          throw err;
+        }
+      }
+      await finish(who.uid, lockId, lockedAt, record.raw, p);
+      return { changed: true, plan: p, changes: after };
+    }
+    throw httpError(409, BUSY);
+  });
+}
+
+// After Stripe has the change: the record's fields and changes list, and the lock off, in
+// one step. If the record changed meanwhile (for example they paused their account on
+// another device), it reads it again and saves on top of that.
+async function finish(uid, lockId, updateTime, raw, p) {
+  let base = updateTime;
+  let rawNow = raw;
+  let mine = true;
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await writeRecord(uid, {
+        updateTime: base,
+        set: Object.assign({}, p.fields, { changedAt: p.now }),
+        typed: { changes: changesWith(rawNow, p.entries) },
+        remove: mine ? ['editLock'] : []
+      });
+      return;
+    } catch (err) {
+      if (err.firestore !== 'FAILED_PRECONDITION' || attempt >= 4) {
+        console.error(`account ${uid}: Stripe has the change but the record could not be saved:`, err.message, JSON.stringify(p.entries));
+        throw err;
+      }
+      const again = await readRecord(uid);
+      if (!again) throw httpError(404, NO_RECORD);
+      base = again.updateTime;
+      rawNow = again.raw;
+      mine = !!(again.data.editLock && again.data.editLock.id === lockId);
+    }
+  }
+}
+
+// Takes our lock off (only ours), when the change could not be made.
+async function unlock(uid, lockId) {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const record = await readRecord(uid);
+      if (!record || !record.data.editLock || record.data.editLock.id !== lockId) return;
+      await writeRecord(uid, { updateTime: record.updateTime, remove: ['editLock'] });
+      return;
+    } catch (err) {
+      if (err.firestore !== 'FAILED_PRECONDITION') {
+        console.error(`account ${uid}: could not take the lock off (it runs out by itself):`, err.message);
+        return;
+      }
+    }
+  }
+}
+
+// My Account > Edit my details. The page sends everything as it should be: firstName,
+// lastName, phone, dob (YYYY-MM-DD) and members, with seen, the family members it showed
+// them. If those changed in the meantime (another device, or the administrator), nothing
+// is saved (409). A field left out stays as it is. Nothing else on the record (the join
+// date, status, email) is ever changed here.
+async function saveAccount(mode, req) {
+  const user = await requireUser(req);
+  if (tooMany(`account:${user.uid}`, 20, 10 * 60 * 1000)) {
+    throw httpError(429, 'Too many changes in a short time. Please wait a few minutes and try again.');
+  }
+  const body = req.body || {};
+  const want = {};
+  if (body.firstName !== undefined) want.firstName = nameFrom(body.firstName);
+  if (body.lastName !== undefined) want.lastName = nameFrom(body.lastName);
+  if (body.phone !== undefined) want.phone = phoneFrom(body.phone);
+  if (body.dob !== undefined) want.dob = dobFrom(body.dob);
+  const wanted = body.members === undefined ? null : membersWanted(body.members);
+
+  const out = await changeAccount(mode, user, (was, current) => {
+    if (wanted && !sameMembers(body.seen, current)) throw httpError(409, CONFLICT);
+    const now = new Date();
+    const fields = {};
+    const entries = [];
+    const oldFirst = textOf(was.firstName, 100);
+    const oldLast = textOf(was.lastName, 100);
+    const first = want.firstName !== undefined ? want.firstName : oldFirst;
+    const last = want.lastName !== undefined ? want.lastName : oldLast;
+    const nameChanged = first !== oldFirst || last !== oldLast;
+    if (first !== oldFirst) fields.firstName = first;
+    if (last !== oldLast) fields.lastName = last;
+    if (nameChanged) entries.push({ at: now, by: 'self', type: 'name', from: fullNameOf(oldFirst, oldLast), to: fullNameOf(first, last) });
+    const oldPhone = typeof was.phone === 'string' ? was.phone : '';
+    if (want.phone !== undefined && want.phone !== cleanText(oldPhone, 30)) {
+      fields.phone = want.phone;
+      entries.push({ at: now, by: 'self', type: 'phone', from: oldPhone, to: want.phone });
+    }
+    const oldDob = typeof was.dob === 'string' ? was.dob : '';
+    if (want.dob !== undefined && want.dob !== oldDob) {
+      fields.dob = want.dob;
+      entries.push({ at: now, by: 'self', type: 'dob', from: oldDob, to: want.dob });
+    }
+    const members = wanted ? memberChanges(current, wanted, now, mode, 'self') : { next: current, entries: [] };
+    entries.push(...members.entries);
+    return {
+      now,
+      fields,
+      entries,
+      members: members.entries.length ? members.next : null,
+      list: members.next,
+      stripeName: nameChanged ? fullNameOf(first, last) : null,
+      fullName: fullNameOf(first, last),
+      profile: { firstName: first, lastName: last, phone: fields.phone || oldPhone, dob: fields.dob || oldDob }
+    };
+  });
+  return {
+    changed: out.changed,
+    profile: out.plan.profile,
+    people: out.plan.list.length + 1,
+    members: out.plan.list,
+    changes: out.changes
+  };
+}
+
+// Admin page > People > Remove: takes one person off a contributor's account. person is
+// their number on the account (2, 3, ...), and name must still match, so the wrong person
+// is never taken off if the list changed in the meantime.
+async function adminRemoveMember(mode, req) {
+  await requireAdmin(req);
+  const body = req.body || {};
+  const uid = typeof body.uid === 'string' ? body.uid : '';
+  const person = body.person;
+  if (!UID_OK.test(uid) || !Number.isInteger(person) || person < 2 || person > MAX_PEOPLE) {
+    throw httpError(400, 'Missing contributor or person.');
+  }
+  const name = textOf(body.name, 100);
+  const out = await changeAccount(mode, { uid, email: '' }, (was, current) => {
+    const gone = current[person - 2];
+    if (!gone || gone.name !== name) {
+      throw httpError(409, 'That person is no longer on this account. Please refresh the page and try again.');
+    }
+    const now = new Date();
+    const next = current.filter((_, i) => i !== person - 2);
+    return {
+      now,
+      fields: {},
+      entries: [{ at: now, by: 'admin', type: 'member_removed', person, name: gone.name, relationship: gone.relationship, mode }],
+      members: next,
+      list: next,
+      stripeName: null,
+      fullName: fullNameOf(textOf(was.firstName, 100), textOf(was.lastName, 100))
+    };
+  });
+  return { people: out.plan.list.length + 1, members: out.plan.list, changes: out.changes };
+}
+
 const ROUTES = {
+  'POST /account': saveAccount,
+  'POST /admin/remove-member': adminRemoveMember,
   'POST /donate': startDonation,
   'POST /card': startCardStep,
   'POST /card/done': finishCardStep,
@@ -1429,7 +1921,13 @@ async function handler(req, res) {
 
 exports.stripeApi = handler;
 // For tests.
-exports._internals = { withFee, creditFrom, creditToUse, dueStep, shareEmail, caseIdFor, memberReason, peopleOn, householdSizeFrom, MAX_PEOPLE, householdMembersFrom, membersOn, memberMetadata, RELATIONSHIPS };
+exports._internals = {
+  withFee, creditFrom, creditToUse, dueStep, shareEmail, caseIdFor, memberReason, peopleOn, householdSizeFrom, MAX_PEOPLE,
+  householdMembersFrom, membersOn, memberMetadata, RELATIONSHIPS,
+  phoneFrom, dobFrom, membersWanted, sameMembers, memberChanges, fromValue, toValue, changesView, MAX_CHANGES,
+  resetGoogleToken: () => { googleToken = null; },
+  resetLimits: () => hits.clear()
+};
 try {
   // Registers the function when running on Google Cloud.
   require('@google-cloud/functions-framework').http('stripeApi', handler);
