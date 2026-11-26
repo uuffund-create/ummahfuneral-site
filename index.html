@@ -8935,6 +8935,10 @@ function cardBox(container, options) {
   // Link is Stripe's own checkout network; it adds "Bank" and pay-later tabs, so keep it off.
   const element = elements.create('payment', { layout: 'tabs', wallets: { link: 'never' } });
   element.mount(container);
+  // iPhone: when the card box loses focus or AutoFill completes it, the keyboard has just
+  // closed; put the form back in place (see the iPhone fix at the end of this page).
+  element.on('blur', () => window.uuffundsIosNudge && window.uuffundsIosNudge());
+  element.on('change', (event) => { if (event && event.complete && window.uuffundsIosNudge) window.uuffundsIosNudge(); });
 // Follow the language picker too (Stripe uses the browser's language for the ones it doesn't have).
 document.addEventListener('uuf:language', () => {
   try {
@@ -9994,6 +9998,60 @@ const tr = (key, vars) => {
   }
   window.uuffundsRenderPeople = render;
   document.addEventListener('uuf:language', () => render());
+})();
+</script>
+
+<script>
+/* ---- iPhone and iPad: keep pop-up forms in place after the keyboard closes ----
+   Every browser on iPhone and iPad, Chrome included, uses Apple's WebKit. Since iOS 26,
+   WebKit can leave the screen offset after the keyboard closes (the visual viewport's
+   offsetTop is not reset), so an open pop-up such as the sign-up form looks blank or
+   stops responding to taps until you scroll. Card AutoFill closes the keyboard, so it
+   runs into this often. When the keyboard closes while a pop-up is open, this scrolls
+   the page and the pop-up by one pixel and back, which makes iOS draw everything in
+   the right place again, the same as scrolling by hand. It does nothing elsewhere. */
+(function iosViewportFix() {
+  window.uuffundsIosNudge = () => {};
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!ios) return;
+  const openOverlays = () => Array.from(document.querySelectorAll('.modal-overlay')).filter((o) => !o.hidden);
+  let lastNudge = 0;
+  function nudge() {
+    const now = Date.now();
+    if (now - lastNudge < 200 || !openOverlays().length) return;
+    lastNudge = now;
+    const x = window.scrollX;
+    const y = window.scrollY;
+    window.scrollTo(x, y > 0 ? y - 1 : y + 1);
+    requestAnimationFrame(() => {
+      window.scrollTo(x, y);
+      openOverlays().forEach((o) => {
+        const box = o.querySelector('.modal');
+        if (!box) return;
+        const top = box.scrollTop;
+        box.scrollTop = top > 0 ? top - 1 : top + 1;
+        requestAnimationFrame(() => { box.scrollTop = top; });
+      });
+    });
+  }
+  // Right away, and again once the keyboard or AutoFill sheet has finished closing.
+  function nudgeSoon() {
+    nudge();
+    setTimeout(() => { lastNudge = 0; nudge(); }, 450);
+  }
+  window.uuffundsIosNudge = nudgeSoon;
+  const vv = window.visualViewport;
+  if (vv) {
+    let lastHeight = vv.height;
+    vv.addEventListener('resize', () => {
+      if (vv.height > lastHeight + 100) nudgeSoon(); // the keyboard went away
+      lastHeight = vv.height;
+    });
+  }
+  // Leaving a box on the page itself (not moving into another box or the card box).
+  document.addEventListener('focusout', () => setTimeout(() => {
+    if (!document.activeElement || document.activeElement === document.body) nudgeSoon();
+  }, 100));
 })();
 </script>
 </body>
