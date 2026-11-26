@@ -32,10 +32,11 @@
 //   POST /tasks/reminders          Google Cloud Scheduler only (every 15 minutes): same
 //   POST /report                   anyone: a death report or a funeral home invoice, emailed
 //                                  straight to the fund's inbox with any documents attached
-//   POST /account     contributor  My Account > Edit my details: change their name, phone
-//                                  number, date of birth and the people on their account
-//                                  (add, change or remove someone). Each change is added,
-//                                  with its date, to the "changes" list on their record
+//   POST /account     contributor  My Account > Edit my details: change their phone number,
+//                                  date of birth and the people on their account (add or
+//                                  remove someone, or change a relationship). Names can't
+//                                  be changed once saved. Each change is added, with its
+//                                  date, to the "changes" list on their record
 //   POST /admin/remove-member      admin only: takes one person off a contributor's account
 //                                  (also added to their "changes" list, as done by the fund)
 //
@@ -1549,6 +1550,7 @@ async function adminOwed(mode, req) {
 const CONFLICT = 'Your account was changed somewhere else in the meantime. Please look it over and save again.';
 const BUSY = 'Your account is being updated right now. Please try again in a moment.';
 const NO_RECORD = 'We could not find your account details. Please log out and log in again.';
+const NAME_LOCKED = "Names can't be changed after they're saved. If a name is spelled wrong, please email uuffund@gmail.com.";
 const fullNameOf = (first, last) => [first, last].filter(Boolean).join(' ').trim();
 const textOf = (value, max) => (typeof value === 'string' ? cleanText(value, max) : '');
 
@@ -1601,8 +1603,9 @@ const sameMembers = (seen, current) => Array.isArray(seen) && seen.length === cu
     && (s.relationship === undefined || s.relationship === null ? '' : s.relationship) === current[i].relationship);
 
 // The new list of people and an entry for each change. Each person keeps when they
-// were added (since); a name or relationship that changes gets today's date as edited,
-// so the pages show it next to the name.
+// were added (since); a relationship that changes, or a name given for someone who had
+// none (accounts from before names were asked for), gets today's date as edited, so the
+// pages show it next to the name. (saveAccount has already refused a changed name.)
 function memberChanges(current, wanted, now, mode, by) {
   const next = [];
   const entries = [];
@@ -1778,6 +1781,9 @@ async function unlock(uid, lockId) {
 // them. If those changed in the meantime (another device, or the administrator), nothing
 // is saved (409). A field left out stays as it is. Nothing else on the record (the join
 // date, status, email) is ever changed here.
+// Names can't be changed once saved, theirs or a family member's (400, nothing saved):
+// they can add someone new or take someone off, but not rename anyone. Only a name that
+// was never saved can be filled in.
 async function saveAccount(mode, req) {
   const user = await requireUser(req);
   if (tooMany(`account:${user.uid}`, 20, 10 * 60 * 1000)) {
@@ -1800,6 +1806,11 @@ async function saveAccount(mode, req) {
     const oldLast = textOf(was.lastName, 100);
     const first = want.firstName !== undefined ? want.firstName : oldFirst;
     const last = want.lastName !== undefined ? want.lastName : oldLast;
+    if ((oldFirst && first !== oldFirst) || (oldLast && last !== oldLast)) throw httpError(400, NAME_LOCKED);
+    (wanted || []).forEach((w) => {
+      const old = w.from ? current[w.from - 2] : null;
+      if (old && old.name && old.name !== w.name) throw httpError(400, NAME_LOCKED);
+    });
     const nameChanged = first !== oldFirst || last !== oldLast;
     if (first !== oldFirst) fields.firstName = first;
     if (last !== oldLast) fields.lastName = last;
