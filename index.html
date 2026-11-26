@@ -8933,7 +8933,10 @@ function cardBox(container, options) {
     appearance: APPEARANCE, fonts: FONTS, currency: 'usd', allowedPaymentMethodTypes: ['card'], locale: STRIPE_LOCALES[window.UUFFUNDS_CURRENT_LANG] || 'auto'
   }, options));
   // Link is Stripe's own checkout network; it adds "Bank" and pay-later tabs, so keep it off.
-  const element = elements.create('payment', { layout: 'tabs', wallets: { link: 'never' } });
+  // Apple Pay and Google Pay (Android Pay's new name) are cards too, so 'card' above covers
+  // them: each shows as its own tab on phones and browsers where it is set up, once the
+  // site's domain is registered in Stripe (Settings > Payment method domains).
+  const element = elements.create('payment', { layout: 'tabs', wallets: { applePay: 'auto', googlePay: 'auto', link: 'never' } });
   element.mount(container);
   // iPhone: when the card box loses focus or AutoFill completes it, the keyboard has just
   // closed; put the form back in place (see the iPhone fix at the end of this page).
@@ -9367,7 +9370,10 @@ doneText.textContent = `${thanks} ${tr('p_done_more')}`;
     submitBtn.textContent = tr('p_checking_card');
     try {
       const { elements } = ensureCard();
-      await syncCard();
+      // Apple Pay and Google Pay only open straight from the tap, so nothing may wait before
+      // elements.submit() (which opens them). The card box already matches the donation
+      // choice; it only needs updating here if that change has not been sent to it yet.
+      if (cardCents !== giftCents()) await syncCard();
       submitBtn.textContent = tr('p_checking_card');
       const checked = await elements.submit();
       if (checked.error) throw new Error(checked.error.message);
