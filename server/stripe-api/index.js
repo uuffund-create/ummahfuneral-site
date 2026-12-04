@@ -731,6 +731,86 @@ ${parts.join('\n')}
 </div></body></html>`;
 }
 
+
+// ---- receipts ------------------------------------------------------------
+// When email (Resend) is set up, the fund sends its own receipts, so members
+// see UUFFUNDS rather than the card processor's emails. Payments made this way
+// are marked receiptBy: 'uuf' and the card processor is not asked to email a
+// receipt. If email is not set up, the old way is kept (receipt_email).
+// receiptSent: 'yes' is set once a receipt goes out, so it is never sent twice.
+
+const ORG_EIN = String(process.env.ORG_EIN || '').trim(); // optional, shown on donation receipts
+const receiptBy = () => (emailReady() ? 'uuf' : 'processor');
+const processorReceiptTo = (email) => (emailReady() ? undefined : (email || undefined));
+
+function receiptEmail(mode, pi, who) {
+  const m = metaOf(pi);
+  const first = firstNameOf((who && who.name) || '');
+  const amount = money(pi.amount);
+  const caseName = m.caseName || 'a funeral';
+  const count = cents(m.people);
+  const forWhom = count > 1 ? ` (${count} people on your account)` : '';
+  const fee = cents(m.feeCents);
+  const date = new Date(pi.created * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'long', day: 'numeric' });
+  const card = cardLabel(who && who.card);
+  const isDonation = m.type === 'joining_donation' || m.type === 'donation';
+  const isCover = m.type === 'funeral_share_cover';
+  let subject;
+  let intro;
+  let breakdown = '';
+  if (isDonation) {
+    subject = 'Receipt: thank you for your donation';
+    const where = { both: 'the funeral fund and platform support', platform: 'platform support', funeral: 'the funeral fund' }[m.destination] || 'UUFFUNDS';
+    intro = `Thank you for your donation to ${where}. May Allah accept it from you and reward you.`;
+  } else if (isCover) {
+    subject = `Receipt: your extra share for ${caseName}`;
+    intro = `Some contributors' cards didn't go through for ${caseName}, so your account helped cover them${forWhom}. Because of you, the funeral is paid in full. When they pay, it counts toward your next equal share.`;
+    const net = cents(m.coverShareCents);
+    if (net && fee) breakdown = `That is ${money(net)} toward the funeral plus a ${money(fee)} card fee.`;
+  } else {
+    subject = `Receipt: your funeral share for ${caseName}`;
+    intro = `Thank you. Your equal share of ${caseName}${forWhom} has been paid. JazakAllahu khayran for standing with this family.`;
+    const due = cents(m.dueCents);
+    if (due && fee) breakdown = `That is your share of ${money(due)} plus a ${money(fee)} card fee.`;
+  }
+  const lines = [
+    `As-salamu alaykum${first ? ` ${first}` : ''},`,
+    intro,
+    `Amount paid: ${amount}`
+  ];
+  if (breakdown) lines.push(breakdown);
+  if (card) lines.push(`Card: ${card}`);
+  lines.push(`Date: ${date}`, `Receipt number: ${pi.id}`);
+  if (isDonation) {
+    lines.push(`UUFFUNDS is a 501(c)(3) nonprofit organization${ORG_EIN ? ` (EIN ${ORG_EIN})` : ''}. No goods or services were provided in exchange for this donation. Please keep this email for your records.`);
+  }
+  lines.push('Questions? Just reply to this email.', 'UUFFUNDS · United Ummah Funeral Funds');
+  return {
+    subject: `${mode === 'test' ? '[TEST] ' : ''}${subject}`,
+    text: `${lines.join('\n\n')}\n${SITE_URL}\n`,
+    html: emailHtml(lines, null)
+  };
+}
+
+// Never throws: a receipt problem must never undo or block a payment.
+async function sendReceipt(mode, pi, who) {
+  try {
+    const m = metaOf(pi);
+    if (m.receiptBy !== 'uuf' || m.receiptSent === 'yes') return false;
+    if (pi.status !== 'succeeded' && pi.status !== 'processing') return false;
+    if (!emailReady()) return false;
+    const to = cleanEmail(who && who.email);
+    if (!to) return false;
+    const sent = await sendEmail(Object.assign({ to, key: `${pi.id}-receipt` }, receiptEmail(mode, pi, who)));
+    if (!sent.ok) return false;
+    await stripe(mode, 'POST', `/payment_intents/${pi.id}`, { metadata: { receiptSent: 'yes' } });
+    return true;
+  } catch (err) {
+    console.error('receipt:', pi && pi.id, err.message);
+    return false;
+  }
+}
+
 // The email about one declined share. step: 0 = right away, 1-4 = the 8, 16, 24 and 32 hour reminders.
 function shareEmail(mode, pi, customer, step) {
   const m = metaOf(pi);
@@ -987,9 +1067,10 @@ async function startCardStep(mode, req) {
     setup_future_usage: 'off_session',
     payment_method_types: ['card'],
     description: `Sadaqah donation - joining - ${where}`,
-    receipt_email: user.email,
+    receipt_email: processorReceiptTo(user.email),
     metadata: Object.assign({
       type: 'joining_donation',
+      receiptBy: receiptBy(),
       destination,
       fundCents: String(fund),
       platformCents: String(platform)
@@ -1014,6 +1095,7 @@ async function finishCardStep(mode, req) {
   const update = { invoice_settings: { default_payment_method: pm.id } };
   if (isPayment && intent.metadata.type === 'joining_donation') update.metadata = { joinDonationPaid: 'true' };
   await stripe(mode, 'POST', `/customers/${intent.customer}`, update);
+  if (isPayment) await sendReceipt(mode, intent, { email: user.email, name: user.name || '', card: cardOf(pm) });
   return { card: cardOf(pm) };
 }
 
@@ -1038,6 +1120,9 @@ async function cardStatus(mode, req) {
   const intents = await customerIntents(mode, customer.id);
   const joinPaid = await joinDonationPaid(mode, customer, intents);
   const now = nowSeconds();
+  const missed = intents.filter((pi) => metaOf(pi).receiptBy === 'uuf' && metaOf(pi).receiptSent !== 'yes'
+    && pi.status === 'succeeded' && now - pi.created < 7 * 24 * 3600).slice(0, 3);
+  for (const pi of missed) await sendReceipt(mode, pi, { email: user.email, name: customer.name || '', card });
   const owed = intents
     .filter((pi) => isOwedShare(pi) && now - pi.created < SHOW_OWED_SECONDS)
     .map((pi) => owedView(pi, now));
@@ -1079,6 +1164,7 @@ async function finishSharePayment(mode, req) {
   if (m.covered === 'yes') update.metadata = { hasCredit: 'yes' };
   if (Object.keys(update).length) await stripe(mode, 'POST', `/customers/${pi.customer}`, update);
   if (m.latePaid !== 'yes') await stripe(mode, 'POST', `/payment_intents/${id}`, { metadata: { latePaid: 'yes' } });
+  await sendReceipt(mode, pi, { email: user.email, name: user.name || '', card: cardOf(pm) });
   const intents = await customerIntents(mode, pi.customer);
   return { card: cardOf(pm), covered: m.covered === 'yes', creditCents: creditFrom(intents) };
 }
@@ -1161,7 +1247,7 @@ async function useExistingShare(mode, person, pi) {
   } else {
     person.status = 'canceled';
     person.amountCents = 0;
-    person.reason = 'This share was canceled in Stripe.';
+    person.reason = 'This share was canceled in the payment dashboard.';
   }
 }
 
@@ -1209,7 +1295,7 @@ async function chargeShares(mode, req) {
   const shareCents = Math.ceil((totalCents - donationCents) / totalPeople); // one person's share
   const chargeCents = withFee(shareCents); // what a one-person account is charged
   if (chargeCents > MAX_SHARE_CENTS) throw httpError(400, 'Each person’s share would be over $5,000. Please check the amount.');
-  if (shareCents < MIN_NET_CENTS) throw httpError(400, 'Each person’s share would be under Stripe’s smallest charge (50¢). Please check the amount.');
+  if (shareCents < MIN_NET_CENTS) throw httpError(400, 'Each person’s share would be under the smallest card charge allowed (50¢). Please check the amount.');
   const expectedPeople = body.expectedPeople === undefined ? totalPeople : Number(body.expectedPeople);
   if (Number(body.expectedChargeCents) !== chargeCents || Number(body.expectedCount) !== eligible.length || expectedPeople !== totalPeople) {
     throw httpError(409, 'The numbers changed since your preview (someone added or removed a card or a household member). Please preview again.');
@@ -1222,6 +1308,7 @@ async function chargeShares(mode, req) {
     uid,
     customer: byUid[uid].customer,
     pmId: byUid[uid].pmId,
+    card: byUid[uid].card,
     count: countOf[uid],
     owes: shareCents * countOf[uid]
   }));
@@ -1276,13 +1363,14 @@ async function chargeShares(mode, req) {
         off_session: 'true',
         confirm: 'true',
         description: `Funeral equal share - ${caseName}${forPeople(person)}`,
-        receipt_email: person.customer.email || undefined,
-        metadata: shareMeta(person, use, due, { feeCents: String(amount - due) })
+        receipt_email: processorReceiptTo(person.customer.email),
+        metadata: shareMeta(person, use, due, { feeCents: String(amount - due), receiptBy: receiptBy() })
       }, key);
       person.share = intent;
       person.amountCents = amount;
       person.status = intent.status === 'succeeded' || intent.status === 'processing' ? 'charged' : 'failed';
       if (person.status === 'failed') person.reason = 'The charge did not go through.';
+      else await sendReceipt(mode, intent, { email: person.customer.email, name: person.customer.name || '', card: person.card });
     } catch (err) {
       if (isIdempotencyClash(err)) {
         // Started earlier with different numbers: use what really happened then.
@@ -1298,7 +1386,7 @@ async function chargeShares(mode, req) {
       } else {
         if (!err.stripeError) console.error('charge-shares:', err.message);
         person.status = 'error';
-        person.reason = err.expose ? err.message : 'Could not reach Stripe for this person. Nothing was charged to them. Press "Try again".';
+        person.reason = err.expose ? err.message : 'Could not reach the payment processor for this person. Nothing was charged to them. Press "Try again".';
       }
     }
     return undefined;
@@ -1345,9 +1433,10 @@ async function chargeShares(mode, req) {
             off_session: 'true',
             confirm: 'true',
             description: `Funeral share cover - ${caseName}${forPeople(person)}`,
-            receipt_email: person.customer.email || undefined,
+            receipt_email: processorReceiptTo(person.customer.email),
             metadata: {
               type: 'funeral_share_cover',
+              receiptBy: receiptBy(),
               caseId,
               caseName,
               coverShareCents: String(coverShare),
@@ -1361,6 +1450,7 @@ async function chargeShares(mode, req) {
             }
           }, `${caseId}-cover-${roundKey}-${person.uid}`);
           const ok = intent.status === 'succeeded' || intent.status === 'processing';
+          if (ok) await sendReceipt(mode, intent, { email: person.customer.email, name: person.customer.name || '', card: person.card });
           results.push({ uid: person.uid, people: person.count, status: ok ? 'charged' : 'failed', already: false, amountCents: coverCharge, netCents: coverShare, reason: ok ? '' : 'The charge did not go through.' });
         } catch (err) {
           if (!err.stripeError) console.error('charge-shares cover:', err.message);
