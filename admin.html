@@ -309,7 +309,7 @@
     </div>
     <section class="share" id="share-panel" hidden>
       <h2>Charge a funeral share<span class="share-mode" id="share-mode" hidden></span></h2>
-      <p class="sub" style="margin-bottom:8px">Splits a funeral's cost equally per person across <strong>Active</strong> contributors who have a saved card. The people in a contributor's household count too: an account with 5 people pays 5 shares. Stripe's fee is added to each charge, so the fund receives the full cost. Nobody is charged until you confirm.</p>
+      <p class="sub" style="margin-bottom:8px">Splits a funeral's cost equally per person across <strong>Active</strong> contributors who have a saved card. The people in a contributor's household count too: an account with 5 people pays 5 shares. The card fee is added to each charge, so the fund receives the full cost. Nobody is charged until you confirm.</p>
       <div class="share-grid">
         <div><label for="share-case">Funeral (shown on receipts)</label><input id="share-case" type="text" maxlength="60" placeholder="Funeral of [name]"></div>
         <div><label for="share-total">Total funeral cost ($)</label><input id="share-total" type="text" inputmode="decimal" placeholder="6400"></div>
@@ -680,7 +680,7 @@ async function loadCards() {
     setCardNote('Card column: card payments are not switched on yet.');
     return;
   }
-  setCardNote(CARD_MODE === 'test' ? 'Card column is showing Stripe TEST mode.' : '');
+  setCardNote(CARD_MODE === 'test' ? 'Card column is showing TEST mode.' : '');
   try {
     const token = await auth.currentUser.getIdToken();
     const res = await fetch(`${PAYMENTS_API}/admin/cards?mode=${CARD_MODE}`, { headers: { Authorization: `Bearer ${token}` } });
@@ -778,14 +778,14 @@ function previewShare() {
   const noCard = active.filter((c) => !(cards[c.id] && cards[c.id].card));
   if (!eligible.length) return shareMsg('No Active contributor has a saved card yet, so nobody can be charged.');
   const tooBig = eligible.filter((c) => peopleOf(c) > MAX_PEOPLE);
-  if (tooBig.length) return shareMsg(`${tooBig.map(fullName).join(', ')}: more than ${MAX_PEOPLE} people on one account. Please fix it in Stripe first (the customer's householdSize).`);
+  if (tooBig.length) return shareMsg(`${tooBig.map(fullName).join(', ')}: more than ${MAX_PEOPLE} people on one account. Please fix it in the payment dashboard first (the customer's householdSize).`);
   // The cost is split per person; each account pays one share per person on it.
   const totalPeople = eligible.reduce((a, c) => a + peopleOf(c), 0);
   const netCents = totalCents - donationCents;
   const shareCents = Math.ceil(netCents / totalPeople); // one person's share
   const chargeCents = withFee(shareCents); // what a one-person account is charged
   if (chargeCents > 500000) return shareMsg('Each person’s share would be over $5,000. Please check the amounts.');
-  if (shareCents < MIN_NET_CENTS) return shareMsg('Each person’s share would be under Stripe’s smallest charge (50¢). Please check the amounts.');
+  if (shareCents < MIN_NET_CENTS) return shareMsg('Each person’s share would be under the smallest card charge allowed (50¢). Please check the amounts.');
   const people = eligible.map((c) => {
     const n = peopleOf(c);
     const owes = shareCents * n;
@@ -812,14 +812,14 @@ function previewShare() {
     p(`${plural(totalPeople, 'person', 'people')} on ${plural(eligible.length, 'account', 'accounts')}: ${money(shareCents)} per person`, 'share-big');
     const sizes = [...new Set(people.map((x) => x.n))].sort((a, b) => a - b).slice(0, 4);
     const examples = sizes.map((n) => `${n === 1 ? 'a 1-person account' : `a ${n}-person account`} is charged ${money(withFee(shareCents * n))}`).join(', ');
-    p(`That is ${money(netCents)}${donationNote} split equally across ${totalPeople} people. Each account pays one share for every person on it, plus Stripe's fee: ${examples}.${withCredit.length ? ` ${withCredit.length === 1 ? '1 account pays' : `${withCredit.length} accounts pay`} less because of credit.` : ''} Total charged: ${money(totalCharged)}.`);
+    p(`That is ${money(netCents)}${donationNote} split equally across ${totalPeople} people. Each account pays one share for every person on it, plus the card fee: ${examples}.${withCredit.length ? ` ${withCredit.length === 1 ? '1 account pays' : `${withCredit.length} accounts pay`} less because of credit.` : ''} Total charged: ${money(totalCharged)}.`);
   } else {
     if (!withCredit.length) {
       p(eligible.length === 1 ? `1 contributor will be charged ${money(chargeCents)}` : `${eligible.length} contributors will each be charged ${money(chargeCents)}`, 'share-big');
     } else {
       p(`${plain === 1 ? '1 contributor' : `${plain} contributors`} will ${plain === 1 ? 'be' : 'each be'} charged ${money(chargeCents)}, and ${withCredit.length === 1 ? '1 pays' : `${withCredit.length} pay`} less because of credit`, 'share-big');
     }
-    p(`That is a ${money(shareCents)} share of ${money(netCents)}${donationNote}, plus ${money(chargeCents - shareCents)} for Stripe's fee. Total charged: ${money(totalCharged)}.`);
+    p(`That is a ${money(shareCents)} share of ${money(netCents)}${donationNote}, plus ${money(chargeCents - shareCents)} for the card fee. Total charged: ${money(totalCharged)}.`);
   }
   p(`Receipts will say: "Funeral equal share - ${caseName}"${households ? ', with the number of people for households' : ''}.`);
   const list = document.createElement('ul');
@@ -896,7 +896,7 @@ function statusText(r) {
   if (r.status === 'charged') return r.already ? 'Already charged earlier' : 'Charged';
   if (r.status === 'credit') return `Paid from credit (${money(r.creditUsedCents)})${r.already ? ', earlier' : ''}`;
   if (r.status === 'failed') return `Declined${r.already ? ' earlier' : ''}: ${r.reason}`;
-  if (r.status === 'canceled') return r.reason || 'Canceled in Stripe';
+  if (r.status === 'canceled') return r.reason || 'Canceled in the payment dashboard';
   return `Not charged: ${r.reason}`;
 }
 
@@ -932,7 +932,7 @@ function showShareResults(plan, data) {
   if (cover && cover.coverChargeCents) {
     const coverHouseholds = cover.results.some((r) => (r.people || 1) > 1);
     p(coverHouseholds
-      ? `Declined shares were covered right away: ${cover.charged} ${cover.charged === 1 ? 'contributor was' : 'contributors were'} charged a little more, ${money(cover.perPersonCents)} for each person on their account plus Stripe's fee ("Funeral share cover - ${plan.caseName}").`
+      ? `Declined shares were covered right away: ${cover.charged} ${cover.charged === 1 ? 'contributor was' : 'contributors were'} charged a little more, ${money(cover.perPersonCents)} for each person on their account plus the card fee ("Funeral share cover - ${plan.caseName}").`
       : `Declined shares were covered right away: ${cover.charged} ${cover.charged === 1 ? 'contributor was' : 'contributors were'} each charged ${money(cover.coverChargeCents)} more ("Funeral share cover - ${plan.caseName}").`);
     const failedCovers = cover.results.filter((r) => r.status !== 'charged');
     if (failedCovers.length) {
