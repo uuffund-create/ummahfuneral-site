@@ -219,7 +219,9 @@
   .acc-chev { flex-shrink: 0; color: #5fe0b6; transform: rotate(-90deg); transition: transform .25s ease; }
   tr.acc-head.open .acc-chev { transform: rotate(0deg); }
   .acc-toggle:focus-visible { outline: 2px solid #18c08f; outline-offset: 4px; border-radius: 4px; }
-  td.acc-people { color: #a9bcb3; width: 90px; }
+  .acc-count { display: inline-flex; align-items: center; gap: 4px; margin-left: 2px; padding: 2px 9px; border-radius: 999px;
+    font: 700 12px 'Plus Jakarta Sans', sans-serif; color: #a9bcb3; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); }
+  .acc-count.many { color: #fff; background: #0f7a58; border-color: transparent; }
   tr.acc-body td { padding: 4px 16px 20px 40px; background: rgba(24,192,143,.04); }
   tr.acc-body:not([hidden]) td { animation: accIn .3s ease; }
   @keyframes accIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -482,7 +484,7 @@
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Name <button type="button" class="acc-all" id="acc-all">Open all</button></th><th>People</th><th>Status</th></tr>
+          <tr><th>Name <button type="button" class="acc-all" id="acc-all">Open all</button></th><th>Status</th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
@@ -1622,24 +1624,28 @@ function accordionRows(c) {
   const nm = document.createElement('span');
   nm.textContent = fullName(c);
   toggle.appendChild(nm);
+  const n = peopleOf(c);
+  const count = document.createElement('span');
+  count.className = 'acc-count' + (n > 1 ? ' many' : '');
+  count.title = `${n} ${n === 1 ? 'person' : 'people'} on this account`;
+  count.setAttribute('aria-label', count.title);
+  count.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>';
+  count.append(String(n));
+  toggle.appendChild(count);
   nameTd.appendChild(toggle);
-  const peopleTd = document.createElement('td');
-  peopleTd.dataset.label = 'People';
-  peopleTd.className = 'acc-people';
-  peopleTd.textContent = String(peopleOf(c));
   const statusTd = document.createElement('td');
   statusTd.dataset.label = 'Status';
   const badge = document.createElement('span');
   badge.className = 'badge ' + badgeClass(c.status);
   badge.textContent = c.status || 'Unknown';
   statusTd.appendChild(badge);
-  head.append(nameTd, peopleTd, statusTd);
+  head.append(nameTd, statusTd);
 
   const body = document.createElement('tr');
   body.className = 'acc-body';
   body.hidden = !isOpen;
   const td = document.createElement('td');
-  td.colSpan = 3;
+  td.colSpan = 2;
   const grid = document.createElement('div');
   grid.className = 'acc-grid';
   Array.from(full.children).forEach((cell) => {
