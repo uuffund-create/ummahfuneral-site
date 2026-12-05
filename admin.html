@@ -7,7 +7,7 @@
 <title>Admin · United Ummah Funeral Funds</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #23241f;
@@ -208,6 +208,54 @@
     .toolbar select { width: 100%; }
     tbody { grid-template-columns: minmax(0, 1fr); }
   }
+</style>
+<style id="dark-admin">
+  /* Same dark look as the main site */
+  :root {
+    --ink: #e8f0ec; --ivory: #0c1210; --ivory-2: #18221e; --white: #141c19;
+    --teal: #18c08f; --teal-dark: #ffffff; --gold: #18c08f; --sage: #0f7a58;
+    --line: rgba(255,255,255,.09); --muted: #a9bcb3;
+    --danger: #ff8f80; --danger-bg: rgba(255,110,90,.14); --hold: #f3cd7e; --hold-bg: rgba(243,205,126,.14);
+  }
+  body, button, input, select, textarea, .btn, .btn-link, .pw-toggle, .tag, .hh-members .remove {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, "Segoe UI", sans-serif !important; }
+  body { background: radial-gradient(900px 420px at 85% -10%, rgba(24,192,143,.16), transparent 60%), #0c1210; background-attachment: fixed; }
+  h1, .brand, .tile-n, .share h2 { font-family: 'Plus Jakarta Sans', sans-serif !important; font-weight: 800; letter-spacing: -.02em; }
+  h1 { color: #fff; }
+  .top { background: rgba(12,18,16,.88); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 5; }
+  .brand { color: #fff; } .brand-b { color: #18c08f; }
+  .tag { background: #0f7a58; color: #fff; border-color: transparent; }
+  .card, .tile, .table-wrap, .share { border-radius: 18px; box-shadow: 0 20px 50px -30px rgba(0,0,0,.8); }
+  .card { padding: 32px; }
+  .tile { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+  .tile:hover { transform: translateY(-3px); border-color: rgba(24,192,143,.45); box-shadow: 0 18px 40px -20px rgba(24,192,143,.45); }
+  .tile-n { color: #fff; }
+  input[type=email], input[type=password], input[type=text], input[type=search], select { border-radius: 10px; background: #0f1714; }
+  input:focus, select:focus { outline: 2px solid #18c08f; outline-offset: 1px; border-color: transparent; }
+  /* Green buttons and green boxes always get white words */
+  .btn { background: linear-gradient(135deg, #16ad7e, #0b8160); border-color: transparent; color: #fff; border-radius: 10px; font-weight: 700; }
+  .btn:hover { background: linear-gradient(135deg, #19bf8b, #0d8f6a); border-color: transparent; }
+  .btn.ghost { background: transparent; color: #5fe0b6; border-color: rgba(24,192,143,.45); }
+  .btn.ghost:hover { background: #0f7a58; color: #fff; }
+  .btn.danger { background: transparent; color: var(--danger); border-color: rgba(255,143,128,.45); }
+  .btn.danger:hover { background: var(--danger-bg); }
+  .btn-link, .pw-toggle, a, .changes summary { color: #5fe0b6; }
+  .msg, .badge.ok, label.check input:checked { background: #0f7a58; color: #fff; }
+  .msg.error { background: var(--danger-bg); color: var(--danger); }
+  .badge.ok { color: #fff; }
+  th { background: #18221e; color: #a9bcb3; }
+  tbody tr { transition: background .15s ease; }
+  tbody tr:hover td { background: rgba(24,192,143,.05); }
+  td.name, td.people-many, .share-big { color: #fff; }
+  .share-box { background: #0f1714; border-radius: 12px; }
+  .toast { background: #0f7a58; color: #fff; border-radius: 12px; }
+  .toast.error { background: #a4493f; }
+  ::selection { background: rgba(24,192,143,.35); }
+  /* Gentle fade-in when a page section appears */
+  main > section:not([hidden]) { animation: adminIn .45s cubic-bezier(.2,.7,.2,1); }
+  @keyframes adminIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 1100px) { tr { border-radius: 14px; } }
+  @media (prefers-reduced-motion: reduce) { main > section, .tile { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
