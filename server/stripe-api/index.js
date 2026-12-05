@@ -760,7 +760,7 @@ function receiptEmail(mode, pi, who) {
   let breakdown = '';
   if (isDonation) {
     subject = 'Receipt: thank you for your donation';
-    const where = { both: 'the funeral fund and platform support', platform: 'platform support', funeral: 'the funeral fund' }[m.destination] || 'UUFFUNDS';
+    const where = { both: 'the funeral fund and platform support', split: 'the funeral fund and platform support', platform: 'platform support', funeral: 'the funeral fund' }[m.destination] || 'UUFFUNDS';
     intro = `Thank you for your donation to ${where}. May Allah accept it from you and reward you.`;
   } else if (isCover) {
     subject = `Receipt: your extra share for ${caseName}`;
@@ -983,6 +983,7 @@ async function submitReport(_mode, req) {
 // ---- routes ------------------------------------------------------------
 
 async function startDonation(mode, req) {
+  const user = await requireUser(req); // donations are for logged-in contributors only
   if (tooMany(`donate:${clientIp(req)}`, 10, 10 * 60 * 1000)) {
     throw httpError(429, 'Too many tries. Please wait a few minutes and try again.');
   }
@@ -994,17 +995,22 @@ async function startDonation(mode, req) {
   const destination = Object.prototype.hasOwnProperty.call(DESTINATIONS, body.destination) ? body.destination : 'funeral';
   const anonymous = body.anonymous === true;
   const name = anonymous ? '' : cleanText(body.name, 100);
-  const email = cleanEmail(body.email);
+  const email = cleanEmail(body.email) || cleanEmail(user.email);
   if (!email) throw httpError(400, 'Please enter a valid email address for your receipt.');
+  const customer = await findCustomer(mode, user, false);
 
   const intent = await stripe(mode, 'POST', '/payment_intents', {
     amount,
     currency: 'usd',
+    customer: customer ? customer.id : undefined,
     payment_method_types: ['card'],
     description: `Sadaqah donation - ${DESTINATIONS[destination]}`,
-    receipt_email: email,
+    receipt_email: processorReceiptTo(email),
     metadata: {
       type: 'donation',
+      receiptBy: receiptBy(),
+      receiptTo: email,
+      firebaseUID: user.uid,
       destination,
       anonymous: anonymous ? 'yes' : 'no',
       donorName: anonymous ? 'Anonymous' : name,
@@ -1012,6 +1018,20 @@ async function startDonation(mode, req) {
     }
   });
   return { clientSecret: intent.client_secret };
+}
+
+// After a donation goes through, the page calls this so the receipt goes out right away.
+async function finishDonation(mode, req) {
+  const user = await requireUser(req);
+  const id = String((req.body && req.body.intentId) || '');
+  if (!/^pi_[A-Za-z0-9]+$/.test(id)) throw httpError(400, 'Missing payment id.');
+  const pi = await stripe(mode, 'GET', `/payment_intents/${id}`, { expand: ['payment_method'] });
+  const m = metaOf(pi);
+  if (m.type !== 'donation' || m.firebaseUID !== user.uid) throw httpError(403, 'This donation belongs to another account.');
+  const pm = pi.payment_method && typeof pi.payment_method === 'object' ? pi.payment_method : null;
+  const name = m.anonymous === 'yes' ? '' : (m.donorName || '');
+  const sent = await sendReceipt(mode, pi, { email: m.receiptTo || user.email, name, card: cardOf(pm) });
+  return { ok: true, receipt: sent };
 }
 
 // One optional donation amount: 0, or $1 to $10,000, in cents.
@@ -1122,7 +1142,7 @@ async function cardStatus(mode, req) {
   const now = nowSeconds();
   const missed = intents.filter((pi) => metaOf(pi).receiptBy === 'uuf' && metaOf(pi).receiptSent !== 'yes'
     && pi.status === 'succeeded' && now - pi.created < 7 * 24 * 3600).slice(0, 3);
-  for (const pi of missed) await sendReceipt(mode, pi, { email: user.email, name: customer.name || '', card });
+  for (const pi of missed) await sendReceipt(mode, pi, { email: metaOf(pi).receiptTo || user.email, name: customer.name || '', card });
   const owed = intents
     .filter((pi) => isOwedShare(pi) && now - pi.created < SHOW_OWED_SECONDS)
     .map((pi) => owedView(pi, now));
@@ -1973,6 +1993,7 @@ const ROUTES = {
   'POST /account': saveAccount,
   'POST /admin/remove-member': adminRemoveMember,
   'POST /donate': startDonation,
+  'POST /donate/done': finishDonation,
   'POST /card': startCardStep,
   'POST /card/done': finishCardStep,
   'GET /card': cardStatus,
