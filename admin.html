@@ -454,6 +454,7 @@
         <div><label for="share-total">Total funeral cost ($)</label><input id="share-total" type="text" inputmode="decimal" placeholder="6400"></div>
         <div><label for="share-donations">Donations to apply first ($)</label><input id="share-donations" type="text" inputmode="decimal" placeholder="0"></div>
       </div>
+      <p class="hint" id="share-don-hint" hidden></p>
       <p class="hint">Use a name that belongs to this funeral only. The same name within 30 days counts as the same funeral, so nobody is ever charged twice for it.</p>
       <label class="check"><input type="checkbox" id="share-cover" checked> <span>If a card is declined, split that share among everyone else right away, as the terms say. They each get a second, smaller charge. The person whose card was declined is emailed and reminded to pay.</span></label>
       <div class="row">
@@ -967,6 +968,26 @@ function openShare() {
   shareMsg(CARD_MODE === 'off' ? 'Card payments are not switched on yet, so nobody can be charged.' : '');
   $('share-preview-btn').disabled = CARD_MODE === 'off';
   $('share-case').focus();
+  fillAvailableDonations();
+}
+
+// Fill "Donations to apply first" with what is available in the Donations tab.
+let shareAvailableCents = 0;
+async function fillAvailableDonations() {
+  const hint = $('share-don-hint');
+  if (CARD_MODE === 'off') return;
+  try {
+    const data = await payApi('/admin/donations');
+    shareAvailableCents = data.availableCents || 0;
+    const field = $('share-donations');
+    if (!field.value.trim() && shareAvailableCents > 0) field.value = (shareAvailableCents / 100).toFixed(2);
+    hint.textContent = shareAvailableCents > 0
+      ? `Available donations: ${money(shareAvailableCents)} (filled in above). If all of it is used, it is marked "Used" in the Donations tab after charging.`
+      : 'No donations are available right now.';
+    hint.hidden = false;
+  } catch (err) {
+    console.error(err);
+  }
 }
 
 function previewShare() {
@@ -1090,6 +1111,22 @@ async function confirmShare(btn) {
     toast(data.allAlready ? 'Nobody was charged: this funeral was already charged.' : `${data.charged} charged, ${data.failed} declined.`, declined);
     loadCards();
     loadOwed();
+    // Donations put toward this funeral: mark them used so "Available to use" goes back to $0.
+    if (!data.allAlready && plan.donationCents > 0) {
+      if (shareAvailableCents > 0 && plan.donationCents >= shareAvailableCents) {
+        try {
+          const r = await payApi('/admin/donations/clear', { method: 'POST', body: { note: plan.caseName } });
+          toast(`Charged. Donations used (${money(r.clearedCents)}) are now marked "Used" in the Donations tab.`);
+        } catch (e) {
+          shareMsg(`Charged. Please open the Donations tab and press Clear, because the donations could not be marked as used: ${e.message}`);
+        }
+      } else {
+        shareMsg('Charged. Only part of the available donations was used, so they were not marked as used. Do that in the Donations tab when you are ready.');
+      }
+      donationsLoaded = false;
+      shareAvailableCents = 0;
+      $('share-donations').value = '';
+    }
   } catch (err) {
     console.error(err);
     shareMsg(`${err.message || 'Something went wrong.'} Nobody is ever charged twice for the same funeral, so you can try again.`);
