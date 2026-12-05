@@ -9400,17 +9400,18 @@ const BROKEN = MODE !== 'off' && !stripe;
 window.UUFFUNDS_STRIPE_MODE = ACTIVE ? MODE : (BROKEN ? 'broken' : 'off');
 
 const APPEARANCE = {
-  theme: 'stripe',
+  theme: 'night',
   variables: {
-    colorPrimary: '#1f4436',
-    colorBackground: '#f6f2e9',
-    colorText: '#23241f',
-    colorDanger: '#b3554a',
-    fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif',
-    borderRadius: '3px'
+    colorPrimary: '#18c08f',
+    colorBackground: '#0f1714',
+    colorText: '#e8f0ec',
+    colorTextSecondary: '#a9bcb3',
+    colorDanger: '#ff8f80',
+    fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif',
+    borderRadius: '10px'
   }
 };
-const FONTS = [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap' }];
+const FONTS = [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap' }];
 
 // A Stripe card box. "payment" mode charges an amount, "setup" saves a card with no charge.
 function cardBox(container, options) {
@@ -11753,6 +11754,44 @@ import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase
   .quote-panel .display { color:#fff !important; font-weight:600 !important; }
   .quote-label { font-size:.75rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#9fe3c9; margin-bottom:16px; }
   .quote-panel cite { display:block; margin-top:20px; padding-top:16px; border-top:1px solid rgba(255,255,255,.15); color:#fff !important; font-weight:600; font-size:.9rem; }
+</style>
+
+<style id="dark-windows">
+  /* Log in, My Account, Join and every other pop-up window: same dark look as the page */
+  .modal-overlay { background: rgba(4,8,6,.74) !important; backdrop-filter: blur(6px); }
+  .modal, .hamburger-menu, .account-menu {
+    --ink:#e8f0ec; --ivory:#0f1714; --ivory-2:#1b2622; --white:#141c19; --teal:#18c08f; --teal-dark:#ffffff;
+    --line:rgba(255,255,255,.12); --sage:#0f7a58; --gold:#18c08f;
+    background:#141c19 !important; color:#e8f0ec; border:1px solid rgba(255,255,255,.08); }
+  .modal { border-radius:22px !important; box-shadow: 0 30px 80px -20px rgba(0,0,0,.75), 0 0 0 1px rgba(24,192,143,.14) !important; }
+  .modal :is(h1,h2,h3,h4,h5,legend,dt,th,strong,b) { color:#fff; }
+  .modal :is(p,li,label,small,span,div,td,dd,summary,em,output,i), .hamburger-menu :is(button,a,label,div,span) { color: inherit; }
+  .modal :is(.modal-subtext,.hint,.account-label,.account-running-total,.case-card-meta,.upload-optional,.lang-select-label,.forgot-hint),
+  .lang-select-label { color:#a9bcb3 !important; }
+  .modal input:not([type=checkbox]):not([type=radio]):not([type=range]), .modal select, .modal textarea, .lang-select {
+    background:#0f1714 !important; color:#e8f0ec !important; border:1.5px solid rgba(255,255,255,.14) !important; border-radius:10px !important; }
+  .modal input:focus, .modal select:focus, .modal textarea:focus { border-color:#18c08f !important; outline:none; box-shadow:0 0 0 3px rgba(24,192,143,.25); }
+  .modal ::placeholder { color:#7f948b !important; opacity:1; }
+  .modal input:-webkit-autofill, .modal input:-webkit-autofill:hover, .modal input:-webkit-autofill:focus {
+    -webkit-text-fill-color:#e8f0ec !important; -webkit-box-shadow:0 0 0 1000px #0f1714 inset !important; caret-color:#e8f0ec; }
+  .modal a, .modal .forgot-password-link, .modal .btn-link, .modal .link-btn, .modal [class*="link"]:not(.btn) { color:#5fe0b6 !important; }
+  .modal-close { color:#a9bcb3 !important; }
+  .modal-close:hover { background:rgba(255,255,255,.08) !important; color:#fff !important; }
+  .step-dot { background:rgba(255,255,255,.12) !important; }
+  .step-dot.active, .step-dot.complete { background:#18c08f !important; }
+  .modal .btn-ghost { background:transparent !important; color:#5fe0b6 !important; border-color:rgba(24,192,143,.45) !important; }
+  .modal .btn-ghost:hover { background:#0f7a58 !important; color:#fff !important; }
+  .hamburger-menu-item:hover { background:rgba(255,255,255,.07) !important; }
+  .hamburger-menu { border-radius:16px !important; box-shadow:0 20px 50px -16px rgba(0,0,0,.7) !important; }
+  .menu-lang-divider { background:rgba(255,255,255,.1) !important; }
+  .modal :is(.account-summary,.account-history,.account-row,.backup-card-row,.case-card,.cases-panel-inner,.faq-item,.forgot-password-panel,.share-box) {
+    background:#18221e; border-color:rgba(255,255,255,.1) !important; color:#e8f0ec; }
+  .modal hr, .modal .divider { border-color:rgba(255,255,255,.1) !important; }
+  .modal .msg.error, .modal [class*="error"]:not(input) { color:#ff8f80; }
+  .modal-step input[type=checkbox], .modal input[type=checkbox], .modal input[type=radio] { accent-color:#18c08f; }
+  .modal :is(.reminder-panel,.reminder-panel-inner,.reminder-row,.reminder-contributor) { background:#18221e !important; }
+  .modal .stat-num { color:#fff !important; }
+  .modal .reminder-chip { color:#f3cd7e !important; }
 </style>
 </body>
 </html>
