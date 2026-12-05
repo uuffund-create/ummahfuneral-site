@@ -9554,10 +9554,7 @@ email.setAttribute('data-i18n-aria', 'p_receipt_email');
   document.querySelectorAll('.js-open-donate').forEach((b) => b.addEventListener('click', () => {
     showError(error, '');
     const fbUser = window.UUFFUNDS_FIREBASE && window.UUFFUNDS_FIREBASE.auth.currentUser;
-    if (fbUser) {
-      if (!email.value) email.value = fbUser.email || '';
-      if (!nameInput.value && fbUser.displayName) nameInput.value = fbUser.displayName;
-    }
+    if (fbUser && !email.value) email.value = fbUser.email || '';
     const acctMenu = document.getElementById('account-menu');
     if (acctMenu) acctMenu.hidden = true;
     if (card) card.element.clear(); // never show the last donor's card
@@ -11821,6 +11818,8 @@ import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase
   .account-donate-box .account-subheading { margin: 0 0 12px; color: #0f1512; font-size: .95rem; }
   .account-donate-text { margin: 0 0 14px; font-size: .88rem; color: #3d4a44; }
   .account-donate-box .btn { margin: 0; }
+  /* Donors are logged in, so the donation is already linked to their account: no name needed */
+  #df-donor-name { display: none !important; }
 </style>
 </body>
 </html>
