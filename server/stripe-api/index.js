@@ -1678,11 +1678,39 @@ async function adminDonations(mode, req) {
       donorName: m.donorName && m.donorName !== 'Anonymous' ? m.donorName : '',
       accountName: c ? (c.name || '') : '',
       email: (c && c.email) || m.receiptTo || pi.receipt_email || '',
-      uid: m.firebaseUID || (c && c.metadata && c.metadata.firebaseUID) || ''
+      uid: m.firebaseUID || (c && c.metadata && c.metadata.firebaseUID) || '',
+      usedAt: cents(m.usedAt),
+      usedFor: m.usedFor || ''
     };
   });
   donations.sort((a, b) => b.created - a.created);
-  return { donations, totalCents: sum(donations.map((d) => d.amountCents - d.refundedCents)) };
+  const net = (d) => d.amountCents - d.refundedCents;
+  return {
+    donations,
+    totalCents: sum(donations.map(net)),
+    availableCents: sum(donations.filter((d) => !d.usedAt).map(net))
+  };
+}
+
+// "Clear": marks every donation that is still available as used (for example, put toward a
+// funeral), so the available amount goes back to $0. Nothing is refunded or deleted; each
+// donation keeps a note of what it was used for and when.
+async function adminClearDonations(mode, req) {
+  await requireAdmin(req);
+  const note = cleanText((req.body && req.body.note) || '', 80) || 'Used for a funeral';
+  const now = String(nowSeconds());
+  const found = [];
+  for (const type of ['donation', 'joining_donation']) {
+    found.push(...await searchIntents(mode, `metadata["type"]:"${type}" AND status:"succeeded"`, ['data.latest_charge']));
+  }
+  const open = found.filter((pi) => !cents(metaOf(pi).usedAt));
+  let clearedCents = 0;
+  for (const pi of open) {
+    await stripe(mode, 'POST', `/payment_intents/${pi.id}`, { metadata: { usedAt: now, usedFor: note } });
+    const charge = pi.latest_charge && typeof pi.latest_charge === 'object' ? pi.latest_charge : null;
+    clearedCents += (pi.amount_received || pi.amount) - (charge ? cents(charge.amount_refunded) : 0);
+  }
+  return { cleared: open.length, clearedCents, note };
 }
 
 // ---- My Account: changing their details and family members ---------------
@@ -2033,6 +2061,7 @@ const ROUTES = {
   'POST /admin/charge-shares': chargeShares,
   'GET /admin/owed': adminOwed,
   'GET /admin/donations': adminDonations,
+  'POST /admin/donations/clear': adminClearDonations,
   'POST /admin/test-email': adminTestEmail,
   'POST /admin/run-reminders': adminRunReminders,
   'POST /tasks/reminders': scheduledReminders,
