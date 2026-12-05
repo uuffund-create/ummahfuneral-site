@@ -216,6 +216,19 @@
   .tab.active { background: linear-gradient(135deg, #16ad7e, #0b8160); color: #fff; box-shadow: 0 6px 18px -8px rgba(24,192,143,.7); }
   .tab-off { display: none !important; }
   .tiles.tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tiles.tiles-4 { grid-template-columns: 1.3fr 1.3fr 1fr 1fr; }
+  .tile-hero { background: linear-gradient(135deg, rgba(24,192,143,.22), rgba(15,122,88,.10)) !important; border-color: rgba(24,192,143,.4) !important; }
+  .tile-hero .tile-n, .tile-avail .tile-n { font-size: 34px; }
+  .tile-avail .tile-n { color: #5fe0b6 !important; }
+  .clear-box { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; margin-bottom: 14px;
+    border-radius: 14px; border: 1px dashed rgba(255,143,128,.35); background: rgba(255,110,90,.05); }
+  .clear-text { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #a9bcb3; }
+  .clear-text strong { color: #fff; font-size: 14px; }
+  .clear-confirm { padding: 16px 18px; margin-bottom: 14px; border-radius: 14px; background: #141c19; border: 1px solid rgba(255,143,128,.45); }
+  .clear-confirm label { margin-top: 0; }
+  .status-used { color: #a9bcb3; font-size: 13px; }
+  .status-avail { color: #5fe0b6; font-weight: 700; font-size: 13px; }
+  @media (max-width: 900px) { .tiles.tiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .clear-box { flex-direction: column; align-items: flex-start; } }
   .anon { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: rgba(243,205,126,.14); color: #f3cd7e; vertical-align: 1px; }
   .gave-as { display: block; font-size: 12px; font-weight: 400; color: #a9bcb3; }
   td.amount { font-weight: 700; color: #5fe0b6; white-space: nowrap; }
@@ -438,23 +451,43 @@
         <h1>Donations<span class="share-mode" id="don-mode" hidden>TEST MODE</span></h1>
         <div class="dash-actions"><button type="button" class="btn ghost small" id="don-refresh-btn">Refresh</button></div>
       </div>
-      <div class="tiles tiles-3">
-        <div class="tile"><span class="tile-n" id="don-total">$0.00</span><span class="tile-l">Total donated</span></div>
+      <div class="tiles tiles-4">
+        <div class="tile tile-hero"><span class="tile-n" id="don-total">$0.00</span><span class="tile-l">Total donated (all time)</span></div>
+        <div class="tile tile-avail"><span class="tile-n" id="don-available">$0.00</span><span class="tile-l">Available to use</span></div>
         <div class="tile"><span class="tile-n" id="don-count">0</span><span class="tile-l">Donations</span></div>
         <div class="tile"><span class="tile-n" id="don-donors">0</span><span class="tile-l">People who donated</span></div>
       </div>
+      <div class="clear-box">
+        <div class="clear-text">
+          <strong>Used donations for a funeral?</strong>
+          <span>Clear marks every available donation as used, so "Available to use" goes back to $0. Nothing is refunded or deleted, and the history stays below.</span>
+        </div>
+        <button type="button" class="btn danger small" id="don-clear-btn">Clear available donations</button>
+      </div>
+      <div class="clear-confirm" id="don-clear-confirm" hidden>
+        <label for="don-clear-note">What were they used for?</label>
+        <input id="don-clear-note" type="text" maxlength="80" placeholder="Funeral of [name]">
+        <p class="hint" id="don-clear-summary"></p>
+        <div class="row">
+          <button type="button" class="btn small" id="don-clear-yes">Yes, clear them</button>
+          <button type="button" class="btn ghost small" id="don-clear-no">Cancel</button>
+        </div>
+      </div>
+      <p class="msg" id="don-msg" role="status" hidden></p>
       <div class="toolbar">
         <input id="don-search" type="search" placeholder="Search by name or email" aria-label="Search donations">
         <select id="don-filter" aria-label="Show donations">
           <option value="">All donations</option>
           <option value="donation">From My Account</option>
           <option value="joining">When joining</option>
+          <option value="available">Available</option>
+          <option value="used">Used</option>
         </select>
       </div>
       <p class="sub" id="don-status">Loading…</p>
       <div class="table-wrap" id="don-wrap" hidden>
         <table>
-          <thead><tr><th>Date</th><th>Name</th><th>Account</th><th>Amount</th><th>Goes to</th><th>How</th></tr></thead>
+          <thead><tr><th>Date</th><th>Name</th><th>Account</th><th>Amount</th><th>Goes to</th><th>How</th><th>Status</th></tr></thead>
           <tbody id="don-rows"></tbody>
         </table>
       </div>
@@ -1112,6 +1145,7 @@ $('owed-refresh-btn').addEventListener('click', loadOwed);
 // ---- Donations tab --------------------------------------------------------
 let donations = [];
 let donationsLoaded = false;
+let availableCents = 0;
 function showTab(name) {
   document.querySelectorAll('.tab').forEach((t) => {
     const on = t.dataset.tab === name;
@@ -1140,6 +1174,9 @@ async function loadDonations() {
     donations = data.donations || [];
     donationsLoaded = true;
     $('don-total').textContent = money(data.totalCents || 0);
+    availableCents = data.availableCents || 0;
+    $('don-available').textContent = money(availableCents);
+    $('don-clear-btn').disabled = availableCents <= 0;
     $('don-count').textContent = String(donations.length);
     $('don-donors').textContent = String(new Set(donations.map((d) => d.uid || d.email || d.id)).size);
     renderDonations();
@@ -1159,7 +1196,7 @@ function renderDonations() {
     const c = d.uid && contributors.find((x) => x.id === d.uid);
     return (c && fullName(c)) || d.accountName || d.donorName || '(no name)';
   };
-  const shown = donations.filter((d) => (!kind || d.kind === kind)
+  const shown = donations.filter((d) => (!kind || d.kind === kind || (kind === 'available' && !d.usedAt) || (kind === 'used' && d.usedAt))
     && (!q || [nameFor(d), d.email, d.donorName].join(' ').toLowerCase().includes(q)));
   const cell = (label, cls) => { const td = document.createElement('td'); td.dataset.label = label; if (cls) td.className = cls; return td; };
   const rows = shown.map((d) => {
@@ -1173,7 +1210,12 @@ function renderDonations() {
     if (d.refundedCents) { const r = document.createElement('span'); r.className = 'refunded'; r.textContent = `${money(d.refundedCents)} refunded`; amt.append(r); }
     const to = cell('Goes to'); to.textContent = GOES_TO[d.destination] || d.destination;
     const how = cell('How'); how.textContent = d.kind === 'joining' ? 'When joining' : 'From My Account';
-    tr.append(date, name, acct, amt, to, how);
+    const st = cell('Status');
+    if (d.usedAt) {
+      st.className = 'status-used';
+      st.textContent = `Used · ${d.usedFor || 'funeral'} · ${new Date(d.usedAt * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+    } else { st.className = 'status-avail'; st.textContent = 'Available'; }
+    tr.append(date, name, acct, amt, to, how, st);
     return tr;
   });
   $('don-rows').replaceChildren(...rows);
@@ -1185,6 +1227,32 @@ function renderDonations() {
 $('don-search').addEventListener('input', renderDonations);
 $('don-filter').addEventListener('change', renderDonations);
 $('don-refresh-btn').addEventListener('click', loadDonations);
+
+// Clear: two steps so it can't happen by accident
+function donMsg(text, kind) { setMsg($('don-msg'), text, kind); }
+$('don-clear-btn').addEventListener('click', () => {
+  donMsg('');
+  const count = donations.filter((d) => !d.usedAt).length;
+  $('don-clear-summary').textContent = `This marks ${plural(count, 'donation', 'donations')} (${money(availableCents)}) as used. "Available to use" will go back to $0.00.`;
+  $('don-clear-confirm').hidden = false;
+  $('don-clear-note').focus();
+});
+$('don-clear-no').addEventListener('click', () => { $('don-clear-confirm').hidden = true; });
+$('don-clear-yes').addEventListener('click', async () => {
+  const btn = $('don-clear-yes');
+  btn.disabled = true;
+  try {
+    const r = await payApi('/admin/donations/clear', { method: 'POST', body: { note: $('don-clear-note').value.trim() } });
+    $('don-clear-confirm').hidden = true;
+    $('don-clear-note').value = '';
+    donMsg(`Cleared ${plural(r.cleared, 'donation', 'donations')} (${money(r.clearedCents)}), marked "${r.note}".`);
+    await loadDonations();
+  } catch (err) {
+    donMsg(`Could not clear: ${err.message}`, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+});
 $('owed-test-btn').addEventListener('click', async () => {
   const btn = $('owed-test-btn');
   btn.disabled = true;
