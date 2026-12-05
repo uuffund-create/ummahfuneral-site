@@ -209,6 +209,24 @@
     tbody { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
+<style id="admin-delete">
+  .trash-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 3px 0 3px 6px; vertical-align: middle;
+    border-radius: 9px; border: 1px solid rgba(255,143,128,.45); background: transparent; color: #ff8f80; cursor: pointer; transition: background .2s, color .2s, transform .2s; }
+  .trash-btn:hover { background: #c2453a; color: #fff; border-color: #c2453a; transform: translateY(-1px); }
+  .del-overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: rgba(4,8,6,.78); backdrop-filter: blur(6px); }
+  .del-overlay[hidden] { display: none !important; }
+  .del-box { width: 100%; max-width: 460px; background: #141c19; border: 1px solid rgba(255,143,128,.4); border-radius: 20px; padding: 28px;
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,.8); animation: adminIn .35s cubic-bezier(.2,.7,.2,1); }
+  .del-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba(255,110,90,.14); color: #ff8f80; margin-bottom: 14px; }
+  .del-box h2 { margin: 0 0 2px; font-size: 21px; font-weight: 800; color: #fff; }
+  .del-email { margin: 0 0 14px; color: #a9bcb3; font-size: 14px; }
+  .del-box p, .del-box li { color: #dfe9e4; font-size: 14px; }
+  .del-box ul { margin: 6px 0 10px; padding-left: 20px; }
+  .del-box .btn.del-yes { background: #c2453a !important; }
+  .del-box .btn.del-yes:hover { background: #d4544a !important; }
+  .del-box .btn.del-yes:disabled { opacity: .45; cursor: not-allowed; }
+</style>
 <style id="admin-tabs">
   .tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 22px; border-radius: 14px; background: #141c19; border: 1px solid rgba(255,255,255,.09); }
   .tab { border: 0; background: transparent; color: #a9bcb3; font: 700 14px 'Plus Jakarta Sans', sans-serif; padding: 9px 18px; border-radius: 10px; cursor: pointer; transition: background .2s, color .2s; }
@@ -499,6 +517,28 @@
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="del-overlay" id="del-dialog" hidden>
+  <div class="del-box" role="dialog" aria-modal="true" aria-labelledby="del-title">
+    <div class="del-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 9zm4 2v9h2v-9h-2zm4 0v9h2v-9h-2z"/></svg></div>
+    <h2 id="del-title">Delete <span id="del-name"></span>?</h2>
+    <p class="del-email" id="del-email"></p>
+    <p>This removes their account <strong>completely and can't be undone</strong>:</p>
+    <ul>
+      <li>Their details: name, phone, date of birth and family members</li>
+      <li>Their log-in, so they can't sign in anymore</li>
+      <li>Their saved cards, so they can never be charged again</li>
+    </ul>
+    <p class="hint">Past payments stay in your Stripe records. If they want to come back later, they can join again as new.</p>
+    <label for="del-type">Type <strong>DELETE</strong> to confirm</label>
+    <input id="del-type" type="text" autocomplete="off" spellcheck="false">
+    <p class="msg error" id="del-error" role="alert" hidden></p>
+    <div class="row">
+      <button type="button" class="btn del-yes" id="del-yes" disabled>Delete forever</button>
+      <button type="button" class="btn ghost" id="del-no">Cancel</button>
+    </div>
+  </div>
+</div>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js';
@@ -1510,6 +1550,16 @@ function rowFor(c) {
     b.addEventListener('click', () => changeStatus(c, to, b));
     actionsTd.appendChild(b);
   });
+  if (c.status === 'On hold' || c.status === 'Withdrawn') {
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'trash-btn';
+    del.title = 'Delete this account completely';
+    del.setAttribute('aria-label', `Delete ${fullName(c)} completely`);
+    del.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 9zm4 2v9h2v-9h-2zm4 0v9h2v-9h-2z"/></svg>';
+    del.addEventListener('click', () => openDelete(c));
+    actionsTd.appendChild(del);
+  }
   tr.appendChild(actionsTd);
   return tr;
 }
@@ -1556,6 +1606,43 @@ async function changeStatus(c, to, btn) {
     toast(friendly(err), true);
   }
 }
+
+// ---- Delete an account completely (On hold or Withdrawn only) -------------
+let deleting = null;
+function openDelete(c) {
+  deleting = c;
+  $('del-name').textContent = fullName(c);
+  $('del-email').textContent = c.email || '';
+  $('del-type').value = '';
+  $('del-yes').disabled = true;
+  setMsg($('del-error'), '');
+  $('del-dialog').hidden = false;
+  $('del-type').focus();
+}
+function closeDelete() { $('del-dialog').hidden = true; deleting = null; }
+$('del-type').addEventListener('input', () => { $('del-yes').disabled = $('del-type').value.trim() !== 'DELETE'; });
+$('del-no').addEventListener('click', closeDelete);
+$('del-dialog').addEventListener('click', (e) => { if (e.target === $('del-dialog')) closeDelete(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('del-dialog').hidden) closeDelete(); });
+$('del-yes').addEventListener('click', async () => {
+  if (!deleting) return;
+  const c = deleting;
+  const btn = $('del-yes');
+  btn.disabled = true;
+  btn.textContent = 'Deleting…';
+  try {
+    const r = await payApi('/admin/delete-contributor', { method: 'POST', body: { uid: c.id, confirm: 'DELETE' } });
+    contributors = contributors.filter((x) => x.id !== c.id);
+    render();
+    closeDelete();
+    toast(r.login ? `${fullName(c)} was deleted completely.` : `${fullName(c)} was deleted, but their log-in could not be removed. Remove it in Firebase (Authentication).`, !r.login);
+  } catch (err) {
+    setMsg($('del-error'), `Could not delete: ${err.message}`, 'error');
+  } finally {
+    btn.textContent = 'Delete forever';
+    btn.disabled = $('del-type').value.trim() !== 'DELETE';
+  }
+});
 
 $('search').addEventListener('input', render);
 $('filter').addEventListener('change', render);
