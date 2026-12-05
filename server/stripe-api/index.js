@@ -2047,9 +2047,61 @@ async function adminRemoveMember(mode, req) {
   return { people: out.plan.list.length + 1, members: out.plan.list, changes: out.changes };
 }
 
+// Removes a contributor completely: their saved cards (their Stripe customer), their log-in and
+// their record (name, contact details, family members). Only for accounts that are On hold or
+// Withdrawn, and only by the admin. Past payments stay in Stripe as financial records.
+async function adminDeleteContributor(mode, req) {
+  const admin = await requireAdmin(req);
+  const body = req.body || {};
+  const uid = typeof body.uid === 'string' ? body.uid : '';
+  if (!UID_OK.test(uid)) throw httpError(400, 'Missing contributor.');
+  if (body.confirm !== 'DELETE') throw httpError(400, 'Please type DELETE to confirm.');
+  if (uid === admin.uid) throw httpError(400, 'You cannot delete the admin account.');
+  let record = null;
+  try {
+    const d = await firestore('GET', `/contributors/${uid}`);
+    record = fieldsOf(d.fields);
+  } catch (err) {
+    if (err.status !== 404) throw err;
+  }
+  if (record && record.status !== 'Withdrawn' && record.status !== 'On hold') {
+    throw httpError(409, 'Only accounts that are On hold or Withdrawn can be deleted. Change the status first.');
+  }
+  const done = { cards: 0, login: false, record: false };
+  // 1) Saved cards: delete their Stripe customer in every mode that is set up.
+  for (const m of ['live', 'test']) {
+    if (!modeReady(m)) continue;
+    const found = await stripe(m, 'GET', '/customers/search', { query: `metadata['firebaseUID']:'${uid}'`, limit: 20 });
+    for (const c of found.data) {
+      await stripe(m, 'DELETE', `/customers/${c.id}`);
+      done.cards += 1;
+    }
+  }
+  // 2) Their log-in (Firebase Authentication).
+  try {
+    const token = await googleAccessToken();
+    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${PROJECT_ID}/accounts:delete`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ localId: uid })
+    });
+    const data = await res.json().catch(() => ({}));
+    const msg = (data.error && data.error.message) || '';
+    done.login = res.ok || msg === 'USER_NOT_FOUND';
+    if (!done.login) console.error(`delete ${uid}: log-in not deleted:`, res.status, msg);
+  } catch (err) {
+    console.error(`delete ${uid}: log-in not deleted:`, err.message);
+  }
+  // 3) Their record, last, so a failed step above can be retried from the admin page.
+  if (record) await firestore('DELETE', `/contributors/${uid}`);
+  done.record = true;
+  return done;
+}
+
 const ROUTES = {
   'POST /account': saveAccount,
   'POST /admin/remove-member': adminRemoveMember,
+  'POST /admin/delete-contributor': adminDeleteContributor,
   'POST /donate': startDonation,
   'POST /donate/done': finishDonation,
   'POST /card': startCardStep,
