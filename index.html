@@ -9,14 +9,14 @@
 <meta property="og:title" content="United Ummah Funeral Funds">
 <meta property="og:description" content="A community covenant that shares funeral costs equally, so no family carries it alone.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://ummahfuneral.org/og-image.png">
+<meta property="og:image" content="https://ummahfuneral.org/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="United Ummah Funeral Funds — When one of us is called home, all of us answer.">
   <meta property="og:url" content="https://ummahfuneral.org/">
   <meta property="og:site_name" content="United Ummah Funeral Funds">
 <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://ummahfuneral.org/og-image.png">
+  <meta name="twitter:image" content="https://ummahfuneral.org/og-image.jpg">
 <meta name="twitter:title" content="United Ummah Funeral Funds">
 <meta name="twitter:description" content="A community covenant that shares funeral costs equally, so no family carries it alone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1937,11 +1937,6 @@ footer .logo span{color:#18c08f}
 
   // Shared contributor accounts, so contributors can log in and manage their own payment method.
   window.UUFFUNDS_ACCOUNTS = {
-    'amina.r@example.com': { firstName: 'Amina', lastName: 'Rahman', dob: '1988-03-04', phone: '(718) 555-0142', email: 'amina.r@example.com', salt: 'uuf-salt-amina', passwordHash: 'fbf8b65b14bc843bc8897a0f485a3919cc21e459213152dc7b7e6e6a7e30496d', cardLast4: '4471', status: 'Active', joined: '2026-01-12', backupCards: [] },
-    'yusuf.k@example.com': { firstName: 'Yusuf', lastName: 'Khan', dob: '1975-11-19', phone: '(516) 555-0198', email: 'yusuf.k@example.com', salt: 'uuf-salt-yusuf', passwordHash: 'cc8ba05240e2a90c8044d0654315bd8f2ae9b5e0cc3dd4fa86ff93e572c942ee', cardLast4: '8823', status: 'Active', joined: '2026-02-03', backupCards: [] },
-    'fatima.s@example.com': { firstName: 'Fatima', lastName: 'Siddiqui', dob: '1993-07-27', phone: '(929) 555-0110', email: 'fatima.s@example.com', salt: 'uuf-salt-fatima', passwordHash: '19ebba047323bf01f66027f3ebf37914de97a897bfbaf7586105363e488e8872', cardLast4: '1190', status: 'Active', joined: '2026-03-21', backupCards: [] },
-    'omar.d@example.com': { firstName: 'Omar', lastName: 'Daoud', dob: '1981-09-02', phone: '(646) 555-0175', email: 'omar.d@example.com', salt: 'uuf-salt-omar', passwordHash: '2db60f2c466162abcf72f791e44a0c0458e1fd8ffc3ebce5cf542e6971a2572a', cardLast4: '5502', status: 'Payment failed', joined: '2026-04-09', backupCards: [] },
-    'layla.m@example.com': { firstName: 'Layla', lastName: 'Mansour', dob: '1990-12-15', phone: '(347) 555-0163', email: 'layla.m@example.com', salt: 'uuf-salt-layla', passwordHash: 'c75a54f0ccd7b6f2838f55607df02882303ec6e9cd6c762912410156c6233f1e', cardLast4: '3367', status: 'Withdrawn', joined: '2026-05-28', backupCards: [] },
   };
 
   window.uuffundsAddBackupCard = function (email, cardLast4) {
@@ -2133,6 +2128,10 @@ footer .logo span{color:#18c08f}
 <script>
   window.UUFFUNDS_TRANSLATIONS = {
   "en": {
+    "tb_nonprofit": "501(c)(3) nonprofit",
+    "tb_secure": "Secure card payments",
+    "tb_leave": "Leave anytime",
+    "bar_text": "Funeral costs, shared equally.",
     "nav_how": "How it works",
     "nav_join": "Join",
     "menu_share": "Share website",
@@ -2194,7 +2193,7 @@ footer .logo span{color:#18c08f}
     "faq8_q": "What's the difference between becoming a contributor and making a donation?",
     "faq8_a": "Becoming a contributor means joining the equal-share system — you'll be charged your portion of whatever funeral cost remains after available donations are applied first. A donation is a one-time gift with no ongoing obligation, and it's used to reduce — or even fully cover — what contributors are charged for a funeral.",
     "faq9_q": "Can I make a donation without becoming a contributor?",
-    "faq9_a": "Yes. Donating and becoming a contributor are entirely separate — you can donate on its own, add a donation while signing up as a contributor, or do both. Neither is required to do the other.",
+    "faq9_a": "Not at the moment. Donations are open to contributors only: once you've joined, log in and choose \"Make a donation\" in My Account. You can also add a donation while signing up.",
     "faq10_q": "How is a death verified before anyone is charged?",
     "faq10_a": "An administrator reviews every reported death and contacts the funeral home before anyone is charged. Sending a death certificate and burial permit with the invoice is welcome, but not required.",
     "faq11_q": "What if someone else already reported the same death?",
@@ -2255,7 +2254,6 @@ footer .logo span{color:#18c08f}
     "ph_confirm_password": "Confirm new password",
     "acct_reset_btn": "Reset password",
     "acct_forgot_note": "This is a prototype reset &mdash; a real system would email you a secure link instead of resetting instantly here.",
-    "acct_demo_tip": "Demo tip: try amina.r@example.com / demo1234 to see a sample account.",
     "acct_login_btn": "Log in",
     "acct_your_account_h": "Your account",
     "acct_label_name": "Name",
@@ -2452,6 +2450,10 @@ footer .logo span{color:#18c08f}
     "hh_edited_on": "edited {date}"
   },
   "ar": {
+    "tb_nonprofit": "منظمة غير ربحية 501(c)(3)",
+    "tb_secure": "مدفوعات آمنة بالبطاقة",
+    "tb_leave": "يمكنك المغادرة في أي وقت",
+    "bar_text": "تكاليف الجنازة، مقسّمة بالتساوي.",
     "nav_how": "كيف يعمل الصندوق",
     "nav_join": "انضم إلينا",
     "menu_share": "مشاركة الموقع",
@@ -2562,7 +2564,6 @@ footer .logo span{color:#18c08f}
     "ph_confirm_password": "تأكيد كلمة المرور الجديدة",
     "acct_reset_btn": "إعادة تعيين كلمة المرور",
     "acct_forgot_note": "هذا إعادة تعيين تجريبية &mdash; في نظام حقيقي سيُرسل إليك رابطاً آمناً عبر البريد بدلاً من إعادة التعيين فوراً هنا.",
-    "acct_demo_tip": "نصيحة تجريبية: جرّب amina.r@example.com / demo1234 لرؤية حساب نموذجي.",
     "acct_login_btn": "تسجيل الدخول",
     "acct_your_account_h": "حسابك",
     "acct_label_name": "الاسم",
@@ -2609,7 +2610,7 @@ footer .logo span{color:#18c08f}
     "faq8_q": "ما الفرق بين أن تصبح مساهماً وأن تقدّم تبرعاً؟",
     "faq8_a": "أن تصبح مساهماً يعني الانضمام إلى نظام الحصص المتساوية — تُحمَّل نصيبك من تكلفة الجنازة المتبقية بعد استخدام التبرعات المتاحة أولاً. أما التبرع فهو عطاء لمرة واحدة دون أي التزام مستمر، ويُستخدم لتخفيض ما يُحمَّل على المساهمين لجنازة ما — بل وأحياناً لتغطيته بالكامل.",
     "faq9_q": "هل يمكنني التبرع دون أن أصبح مساهماً؟",
-    "faq9_a": "نعم. التبرع والانضمام كمساهم أمران منفصلان تماماً — يمكنك التبرع وحده، أو إضافة تبرع أثناء تسجيلك كمساهم، أو القيام بالأمرين معاً. ولا يُشترط أحدهما للقيام بالآخر.",
+    "faq9_a": "ليس حالياً. التبرعات متاحة للمساهمين فقط: بعد انضمامك، سجّل الدخول واختر «تقديم تبرع» من حسابي. ويمكنك أيضاً إضافة تبرع أثناء التسجيل.",
     "faq10_q": "كيف يتم التحقق من الوفاة قبل تحصيل أي مبلغ؟",
     "faq10_a": "يراجع أحد المسؤولين كل وفاة يتم الإبلاغ عنها ويتواصل مع دار الجنازة قبل تحصيل أي مبلغ من أحد. يُرحَّب بإرسال شهادة الوفاة وتصريح الدفن مع الفاتورة، لكن ذلك ليس إلزامياً.",
     "faq11_q": "ماذا لو أبلغ شخص آخر عن الوفاة نفسها من قبل؟",
@@ -2771,6 +2772,10 @@ footer .logo span{color:#18c08f}
     "hh_edited_on": "عُدِّل في {date}"
   },
   "ur": {
+    "tb_nonprofit": "501(c)(3) غیر منافع بخش ادارہ",
+    "tb_secure": "محفوظ کارڈ ادائیگیاں",
+    "tb_leave": "کسی بھی وقت چھوڑ سکتے ہیں",
+    "bar_text": "جنازے کے اخراجات، برابر تقسیم۔",
     "nav_how": "یہ کیسے کام کرتا ہے",
     "nav_join": "شامل ہوں",
     "menu_share": "ویب سائٹ شیئر کریںK",
@@ -2881,7 +2886,6 @@ footer .logo span{color:#18c08f}
     "ph_confirm_password": "نئے پاس ورڊ کی تصدیق",
     "acct_reset_btn": "پاس ورڊ ریسیٹ کریں",
     "acct_forgot_note": "یہ ایک پروٹوٹائپ ​​ریسیٹ ہے &mdash; ایک حقیقی نظام آپ کو فوری طور پر ریسیٹ کرنے کے بجائے ای میل کے ذریعے ایک محفوظ لنک بھیجتا۔",
-    "acct_demo_tip": "ڈیمو ٹپ: amina.r@example.com / demo1234 آزمائیں تاکہ ایک نمونہ اکاؤنٹ دیکھ سکیں۔",
     "acct_login_btn": "لاگ ان",
     "acct_your_account_h": "آپ کا اکاؤنٹ",
     "acct_label_name": "نام",
@@ -2928,7 +2932,7 @@ footer .logo span{color:#18c08f}
     "faq8_q": "معاون بننے اور عطیہ دینے میں کیا فرق ہے؟",
     "faq8_a": "معاون بننے کا مطلب برابر حصے کے نظام میں شامل ہونا ہے — دستیاب عطیات پہلے استعمال کرنے کے بعد جنازے کی جو لاگت باقی رہے، اس میں سے آپ کا حصہ آپ سے لیا جائے گا۔ عطیہ ایک بار کا تحفہ ہے جس کی کوئی مستقل ذمہ داری نہیں، اور اسے اس رقم کو کم کرنے — یا پوری طرح ادا کرنے — کے لیے استعمال کیا جاتا ہے جو کسی جنازے کے لیے معاونین سے لی جاتی ہے۔",
     "faq9_q": "کیا میں معاون بنے بغیر عطیہ دے سکتا/سکتی ہوں؟",
-    "faq9_a": "جی ہاں۔ عطیہ دینا اور معاون بننا بالکل الگ الگ ہیں — آپ صرف عطیہ دے سکتے ہیں، معاون کے طور پر شامل ہوتے وقت عطیہ شامل کر سکتے ہیں، یا دونوں کر سکتے ہیں۔ ایک کے لیے دوسرا ضروری نہیں۔",
+    "faq9_a": "فی الحال نہیں۔ عطیات صرف معاونین کے لیے ہیں: شامل ہونے کے بعد لاگ اِن کریں اور میرا اکاؤنٹ میں «عطیہ دیں» منتخب کریں۔ آپ رجسٹریشن کے دوران بھی عطیہ شامل کر سکتے ہیں۔",
     "faq10_q": "کسی سے رقم لینے سے پہلے موت کی تصدیق کیسے کی جاتی ہے؟",
     "faq10_a": "کسی سے رقم لینے سے پہلے ایک منتظم ہر اطلاع شدہ موت کا جائزہ لیتا ہے اور جنازہ گاہ سے رابطہ کرتا ہے۔ بل کے ساتھ موت کا سرٹیفکیٹ اور تدفین کا اجازت نامہ بھیجنا خوش آئند ہے، لیکن ضروری نہیں۔",
     "faq11_q": "اگر کسی اور نے پہلے ہی اسی موت کی اطلاع دے دی ہو تو کیا ہوگا؟",
@@ -3090,6 +3094,10 @@ footer .logo span{color:#18c08f}
     "hh_edited_on": "{date} کو ترمیم کی گئی"
   },
   "bn": {
+    "tb_nonprofit": "501(c)(3) অলাভজনক প্রতিষ্ঠান",
+    "tb_secure": "নিরাপদ কার্ড পেমেন্ট",
+    "tb_leave": "যেকোনো সময় ছেড়ে দিতে পারেন",
+    "bar_text": "জানাজার খরচ, সমানভাবে ভাগ।",
     "nav_how": "এটি কীভাবে কাজ করে",
     "nav_join": "যোগ দিন",
     "menu_share": "ওয়েবসাইট শেয়ার করুন",
@@ -3200,7 +3208,6 @@ footer .logo span{color:#18c08f}
     "ph_confirm_password": "নতুন পাসওয়ার্ড নিশ্চিত করুন",
     "acct_reset_btn": "পাসওয়ার্ড রিসেট করুন",
     "acct_forgot_note": "এটি একটি প্রোটোটাইপ রিসেট &mdash; একটি প্রকৃত সিস্টেম এখানে তাতক্ষণিকভাবে রিসেট করার পরিবর্তে আপনাকে ইমেইলে একটি নিরাপদ লিঙ্ক পাঠাত।",
-    "acct_demo_tip": "ডেমো টিপ: দেখার জন্য amina.r@example.com / demo1234 চেষ্টা করুন।",
     "acct_login_btn": "লগইন",
     "acct_your_account_h": "আপনার অ্যাকাউন্ট",
     "acct_label_name": "নাম",
@@ -3247,7 +3254,7 @@ footer .logo span{color:#18c08f}
     "faq8_q": "অবদানকারী হওয়া এবং দান করার মধ্যে পার্থক্য কী?",
     "faq8_a": "অবদানকারী হওয়া মানে সমান-ভাগ ব্যবস্থায় যোগ দেওয়া — প্রাপ্ত দান প্রথমে ব্যবহার করার পর জানাজার যে খরচ বাকি থাকে, তার আপনার অংশ আপনার কাছ থেকে নেওয়া হবে। দান হলো এককালীন উপহার, এতে কোনো চলমান বাধ্যবাধকতা নেই, এবং এটি একটি জানাজার জন্য অবদানকারীদের কাছ থেকে নেওয়া অর্থ কমাতে — এমনকি পুরোটা পরিশোধ করতে — ব্যবহার করা হয়।",
     "faq9_q": "অবদানকারী না হয়ে কি আমি দান করতে পারি?",
-    "faq9_a": "হ্যাঁ। দান করা এবং অবদানকারী হওয়া সম্পূর্ণ আলাদা — আপনি শুধু দান করতে পারেন, অবদানকারী হিসেবে যোগ দেওয়ার সময় দান যোগ করতে পারেন, অথবা দুটোই করতে পারেন। একটির জন্য অন্যটি প্রয়োজন নেই।",
+    "faq9_a": "এই মুহূর্তে নয়। দান শুধু অবদানকারীদের জন্য: যোগ দেওয়ার পর লগ ইন করে আমার অ্যাকাউন্ট থেকে «দান করুন» বেছে নিন। নিবন্ধনের সময়ও দান যোগ করতে পারেন।",
     "faq10_q": "কারো কাছ থেকে টাকা নেওয়ার আগে মৃত্যু কীভাবে যাচাই করা হয়?",
     "faq10_a": "কারো কাছ থেকে টাকা নেওয়ার আগে একজন প্রশাসক প্রতিটি জানানো মৃত্যুর তথ্য পর্যালোচনা করেন এবং ফিউনারেল হোমের সাথে যোগাযোগ করেন। চালানের সাথে মৃত্যু সনদ ও দাফনের অনুমতিপত্র পাঠানো স্বাগত, তবে বাধ্যতামূলক নয়।",
     "faq11_q": "অন্য কেউ যদি একই মৃত্যুর খবর আগেই জানিয়ে থাকেন, তাহলে কী হবে?",
@@ -3409,6 +3416,10 @@ footer .logo span{color:#18c08f}
     "hh_edited_on": "{date}-এ সম্পাদনা করা হয়েছে"
   },
   "es": {
+    "tb_nonprofit": "Organización sin fines de lucro 501(c)(3)",
+    "tb_secure": "Pagos con tarjeta seguros",
+    "tb_leave": "Puedes salir cuando quieras",
+    "bar_text": "Costos funerarios, compartidos por igual.",
     "nav_how": "Cómo funciona",
     "nav_join": "Unirse",
     "menu_share": "Compartir sitio web",
@@ -3519,7 +3530,6 @@ footer .logo span{color:#18c08f}
     "ph_confirm_password": "Confirmar nueva contraseña",
     "acct_reset_btn": "Restablecer contraseña",
     "acct_forgot_note": "Esto es un restablecimiento de prototipo &mdash; un sistema real te enviaría un enlace seguro por correo en lugar de restablecerla al instante aquí.",
-    "acct_demo_tip": "Consejo de demostración: prueba amina.r@example.com / demo1234 para ver una cuenta de muestra.",
     "acct_login_btn": "Iniciar sesión",
     "acct_your_account_h": "Tu cuenta",
     "acct_label_name": "Nombre",
@@ -3566,7 +3576,7 @@ footer .logo span{color:#18c08f}
     "faq8_q": "¿Cuál es la diferencia entre hacerse contribuyente y hacer una donación?",
     "faq8_a": "Hacerse contribuyente significa unirse al sistema de partes iguales: se te cobrará tu parte del costo del funeral que quede después de aplicar primero las donaciones disponibles. Una donación es un regalo único sin obligación continua, y se usa para reducir —o incluso cubrir por completo— lo que se cobra a los contribuyentes por un funeral.",
     "faq9_q": "¿Puedo hacer una donación sin hacerme contribuyente?",
-    "faq9_a": "Sí. Donar y hacerse contribuyente son cosas totalmente separadas: puedes donar por sí solo, añadir una donación al inscribirte como contribuyente, o hacer ambas cosas. Ninguna es obligatoria para hacer la otra.",
+    "faq9_a": "Por ahora no. Las donaciones son solo para contribuyentes: después de unirte, inicia sesión y elige «Hacer una donación» en Mi cuenta. También puedes añadir una donación al inscribirte.",
     "faq10_q": "¿Cómo se verifica un fallecimiento antes de cobrar a alguien?",
     "faq10_a": "Un administrador revisa cada fallecimiento reportado y se comunica con la funeraria antes de cobrar a nadie. Enviar el acta de defunción y el permiso de entierro junto con la factura es bienvenido, pero no obligatorio.",
     "faq11_q": "¿Y si otra persona ya reportó el mismo fallecimiento?",
@@ -3728,6 +3738,10 @@ footer .logo span{color:#18c08f}
     "hh_edited_on": "se editó el {date}"
   },
   "fr": {
+    "tb_nonprofit": "Association à but non lucratif 501(c)(3)",
+    "tb_secure": "Paiements par carte sécurisés",
+    "tb_leave": "Vous pouvez partir à tout moment",
+    "bar_text": "Les frais funéraires, partagés à parts égales.",
     "nav_how": "Comment ça marche",
     "nav_join": "Rejoindre",
     "menu_share": "Partager le site",
@@ -3838,7 +3852,6 @@ footer .logo span{color:#18c08f}
     "ph_confirm_password": "Confirmer le nouveau mot de passe",
     "acct_reset_btn": "Réinitialiser le mot de passe",
     "acct_forgot_note": "Ceci est une réinitialisation de prototype &mdash; un système réel vous enverrait un lien sécurisé par e-mail au lieu d'une réinitialisation instantanée ici.",
-    "acct_demo_tip": "Astuce de démo : essayez amina.r@example.com / demo1234 pour voir un compte d'exemple.",
     "acct_login_btn": "Se connecter",
     "acct_your_account_h": "Votre compte",
     "acct_label_name": "Nom",
@@ -3885,7 +3898,7 @@ footer .logo span{color:#18c08f}
     "faq8_q": "Quelle est la différence entre devenir contributeur et faire un don ?",
     "faq8_a": "Devenir contributeur, c'est rejoindre le système des parts égales : vous payez votre part du coût d'un enterrement qui reste après l'application des dons disponibles. Un don est un geste ponctuel, sans engagement continu, utilisé pour réduire — voire couvrir entièrement — ce qui est demandé aux contributeurs pour un enterrement.",
     "faq9_q": "Puis-je faire un don sans devenir contributeur ?",
-    "faq9_a": "Oui. Faire un don et devenir contributeur sont entièrement distincts : vous pouvez faire un don seul, ajouter un don en vous inscrivant comme contributeur, ou faire les deux. Aucun n'est obligatoire pour l'autre.",
+    "faq9_a": "Pas pour le moment. Les dons sont réservés aux contributeurs : après votre inscription, connectez-vous et choisissez « Faire un don » dans Mon compte. Vous pouvez aussi ajouter un don lors de votre inscription.",
     "faq10_q": "Comment un décès est-il vérifié avant que quiconque soit prélevé ?",
     "faq10_a": "Un administrateur examine chaque décès signalé et contacte l'entreprise de pompes funèbres avant que quiconque soit prélevé. L'envoi de l'acte de décès et du permis d'inhumer avec la facture est bienvenu, mais pas obligatoire.",
     "faq11_q": "Et si quelqu'un d'autre a déjà signalé le même décès ?",
@@ -4047,6 +4060,10 @@ footer .logo span{color:#18c08f}
     "hh_edited_on": "modifié le {date}"
   },
   "so": {
+    "tb_nonprofit": "Hay'ad aan faa'iido doon ahayn 501(c)(3)",
+    "tb_secure": "Lacag-bixin kaar oo ammaan ah",
+    "tb_leave": "Ka bax wakhti kasta",
+    "bar_text": "Kharashka aaska, si siman loo qaybiyo.",
     "nav_how": "Sida ay u shaqeyso",
     "nav_join": "Ku biir",
     "menu_share": "La wadaag boggan",
@@ -4157,7 +4174,6 @@ footer .logo span{color:#18c08f}
     "ph_confirm_password": "Xaqiiji furaha sirta ah ee cusub",
     "acct_reset_btn": "Dib u deji furaha sirta ah",
     "acct_forgot_note": "Tani waa dib-u-dejin nimuunad ah &mdash; nidaam dhab ah wuxuu kuu soo diri lahaa link ammaan ah oo iimayl ah halkii uu isla markiiba halkan kaaga dib u deji lahaa.",
-    "acct_demo_tip": "Talo nimuunad: isku day amina.r@example.com / demo1234 si aad u aragto akoon tusaale ah.",
     "acct_login_btn": "Soo gal",
     "acct_your_account_h": "Akoonkaaga",
     "acct_label_name": "Magaca",
@@ -4204,7 +4220,7 @@ footer .logo span{color:#18c08f}
     "faq8_q": "Maxay ku kala duwan yihiin noqoshada ka-qaybgale iyo bixinta deeq?",
     "faq8_a": "Noqoshada ka-qaybgale waxay ka dhigan tahay inaad ku biirto nidaamka qaybaha siman — waxaa lagaa qaadi doonaa qaybtaada kharashka aaska ee hara kadib marka marka hore la isticmaalo deeqaha la heli karo. Deeqdu waa hadiyad hal mar ah oo aan lahayn waajib joogto ah, waxaana loo isticmaalaa in lagu yareeyo — ama gebi ahaanba lagu daboolo — inta ka-qaybgalayaasha laga qaado aas.",
     "faq9_q": "Ma bixin karaa deeq anigoon noqon ka-qaybgale?",
-    "faq9_a": "Haa. Deeq bixinta iyo noqoshada ka-qaybgale waa laba arrimood oo gebi ahaanba kala duwan — waxaad bixin kartaa deeq keliya, waxaad deeq ku dari kartaa marka aad isu diiwaangelinayso ka-qaybgale ahaan, ama labadaba. Midna looma baahna si loo sameeyo kan kale.",
+    "faq9_a": "Hadda maya. Deeqaha waxaa loogu talagalay ka-qaybgalayaasha oo keliya: markaad ku biirto, gal oo dooro «Bixi deeq» gudaha Koontadayda. Waxaad sidoo kale deeq ku dari kartaa marka aad is-diiwaangelinayso.",
     "faq10_q": "Sidee loo xaqiijiyaa geerida ka hor inta aan qofna lacag laga qaadin?",
     "faq10_a": "Maamule ayaa dib u eegaya geeri kasta oo la soo sheego, wuxuuna la xiriiraa guriga aaska ka hor inta aan qofna lacag laga qaadin. Soo dirista shahaadada dhimashada iyo ogolaanshaha aaska oo la socda qaansheegashada waa la soo dhaweynayaa, laakiin waajib ma aha.",
     "faq11_q": "Maxaa dhacaya haddii qof kale horay u soo sheegay isla geeridaas?",
@@ -4366,6 +4382,10 @@ footer .logo span{color:#18c08f}
     "hh_edited_on": "la beddelay {date}"
   },
   "uz": {
+    "tb_nonprofit": "501(c)(3) notijorat tashkilot",
+    "tb_secure": "Xavfsiz karta to'lovlari",
+    "tb_leave": "Istalgan vaqtda chiqish mumkin",
+    "bar_text": "Janoza xarajatlari teng taqsimlanadi.",
     "nav_how": "Qanday ishlaydi",
     "nav_join": "Qo'shilish",
     "menu_share": "Saytni ulashish",
@@ -4476,7 +4496,6 @@ footer .logo span{color:#18c08f}
     "ph_confirm_password": "Yangi parolni tasdiqlang",
     "acct_reset_btn": "Parolni tiklash",
     "acct_forgot_note": "Bu prototip tiklash &mdash; haqiqiy tizim sizga bu yerda darhol tiklash o'rniga xavfsiz havolani elektron pochta orqali yuborardi.",
-    "acct_demo_tip": "Demo maslahat: namunaviy hisobni ko'rish uchun amina.r@example.com / demo1234 ni sinab ko'ring.",
     "acct_login_btn": "Kirish",
     "acct_your_account_h": "Sizning hisobingiz",
     "acct_label_name": "Ism",
@@ -4523,7 +4542,7 @@ footer .logo span{color:#18c08f}
     "faq8_q": "A'zo bo'lish va xayriya qilishning farqi nimada?",
     "faq8_a": "A'zo bo'lish teng ulush tizimiga qo'shilishni anglatadi — avval mavjud xayriyalar qo'llanilgandan so'ng janoza xarajatidan qolgan qismning ulushingiz sizdan olinadi. Xayriya — doimiy majburiyatsiz bir martalik hadya bo'lib, u janoza uchun a'zolardan olinadigan summani kamaytirish — hatto to'liq qoplash — uchun ishlatiladi.",
     "faq9_q": "A'zo bo'lmasdan xayriya qila olamanmi?",
-    "faq9_a": "Ha. Xayriya qilish va a'zo bo'lish butunlay alohida — siz faqat xayriya qilishingiz, a'zo sifatida ro'yxatdan o'tayotganda xayriya qo'shishingiz yoki ikkalasini ham qilishingiz mumkin. Biri ikkinchisi uchun shart emas.",
+    "faq9_a": "Hozircha yo'q. Xayriyalar faqat a'zolar uchun: qo'shilganingizdan so'ng tizimga kiring va Mening hisobim bo'limida «Xayriya qilish»ni tanlang. Ro'yxatdan o'tayotganda ham xayriya qo'shishingiz mumkin.",
     "faq10_q": "Hech kimdan pul olinishidan oldin vafot qanday tasdiqlanadi?",
     "faq10_a": "Hech kimdan pul olinishidan oldin administrator har bir xabar qilingan vafotni ko'rib chiqadi va dafn byurosi bilan bog'lanadi. Hisob-faktura bilan birga o'lim guvohnomasi va dafn ruxsatnomasini yuborish mamnuniyat bilan qabul qilinadi, lekin majburiy emas.",
     "faq11_q": "Agar boshqa kishi xuddi shu vafot haqida allaqachon xabar bergan bo'lsa-chi?",
@@ -4788,6 +4807,11 @@ footer .logo span{color:#18c08f}
           <a class="btn btn-ghost js-open-donate" href="#" data-i18n="btn_make_donation">Make a donation</a>
           -->
         </div>
+        <div class="trust-badges">
+          <span class="trust-badge"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3z"/></svg><span data-i18n="tb_nonprofit">501(c)(3) nonprofit</span></span>
+          <span class="trust-badge"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M17 9V7a5 5 0 0 0-10 0v2H5v13h14V9h-2zm-8-2a3 3 0 0 1 6 0v2H9V7zm4 10.7V19h-2v-1.3a2 2 0 1 1 2 0z"/></svg><span data-i18n="tb_secure">Secure card payments</span></span>
+          <span class="trust-badge"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M10 3h9v18h-9v-2h7V5h-7V3zm-.6 5.4L13 12l-3.6 3.6-1.4-1.4 1.2-1.2H3v-2h6.2L8 9.8l1.4-1.4z"/></svg><span data-i18n="tb_leave">Leave anytime</span></span>
+        </div>
         <p class="hero-note" data-i18n="hero_note">Non-profit and built on equal contribution &mdash; not premiums or profit.</p>
       </div>
       <div class="hero-card" aria-hidden="true">
@@ -4935,7 +4959,7 @@ footer .logo span{color:#18c08f}
         </details>
         <details class="faq-item">
           <summary data-i18n="faq9_q">Can I make a donation without becoming a contributor?</summary>
-          <p data-i18n="faq9_a">Yes. Donating and becoming a contributor are entirely separate &mdash; you can donate on its own, add a donation while signing up as a contributor, or do both. Neither is required to do the other.</p>
+          <p data-i18n="faq9_a">Not at the moment. Donations are open to contributors only: once you've joined, log in and choose "Make a donation" in My Account. You can also add a donation while signing up.</p>
         </details>
         <details class="faq-item">
           <summary data-i18n="faq10_q">How is a death verified before anyone is charged?</summary>
@@ -4966,6 +4990,11 @@ footer .logo span{color:#18c08f}
           <li data-i18n="join_li3">Full transparency on every funeral cost and every contributor's equal share</li>
           <li data-i18n="join_li4">Leave anytime; you're only responsible for shares billed while you're a contributor</li>
         </ul>
+        <div class="trust-badges trust-join">
+          <span class="trust-badge"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3z"/></svg><span data-i18n="tb_nonprofit">501(c)(3) nonprofit</span></span>
+          <span class="trust-badge"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M17 9V7a5 5 0 0 0-10 0v2H5v13h14V9h-2zm-8-2a3 3 0 0 1 6 0v2H9V7zm4 10.7V19h-2v-1.3a2 2 0 1 1 2 0z"/></svg><span data-i18n="tb_secure">Secure card payments</span></span>
+          <span class="trust-badge"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M10 3h9v18h-9v-2h7V5h-7V3zm-.6 5.4L13 12l-3.6 3.6-1.4-1.4 1.2-1.2H3v-2h6.2L8 9.8l1.4-1.4z"/></svg><span data-i18n="tb_leave">Leave anytime</span></span>
+        </div>
         <div class="join-cta"><a class="btn btn-primary js-open-join" href="#join" data-i18n="btn_join_now">Join now</a></div>
       </div>
     </div>
@@ -4989,6 +5018,10 @@ footer .logo span{color:#18c08f}
 
 </main>
 
+<div class="join-bar" id="join-bar" aria-hidden="true">
+  <span class="join-bar-text" data-i18n="bar_text">Funeral costs, shared equally.</span>
+  <a class="btn btn-primary js-open-join" href="#join" data-i18n="btn_join_now" tabindex="-1">Join now</a>
+</div>
 <footer>
   <div class="wrap">
     <div class="footer-top">
@@ -5666,1761 +5699,6 @@ footer .logo span{color:#18c08f}
   })();
 </script>
 
-<!-- ADMIN LOG IN MODAL -->
-<div class="modal-overlay" id="admin-modal" hidden>
-  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="admin-heading">
-    <button class="modal-close" id="admin-modal-close" aria-label="Close">&times;</button>
-
-    <form id="admin-modal-form" novalidate>
-      <div class="modal-step" data-step="session-check" hidden>
-        <p class="modal-subtext" style="text-align:center; padding:24px 0;">Checking your session…</p>
-      </div>
-
-      <div class="modal-step" data-step="1">
-        <h3 id="admin-heading" data-i18n="admin_login_h">Admin log in</h3>
-        <p class="modal-subtext" data-i18n="admin_login_sub">For fund administrators only.</p>
-        <div id="admin-login-core">
-          <input type="email" id="admin-email" placeholder="Admin email" required autocomplete="username">
-          <div class="password-field-wrap">
-            <input type="password" id="admin-password" placeholder="Password" required autocomplete="current-password">
-            <button type="button" class="password-toggle-btn" aria-label="Show password">
-              <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-            </button>
-          </div>
-          <label class="terms-check" style="margin: -6px 0 12px;">
-            <input type="checkbox" id="admin-remember-me">
-            <span>Remember me on this device</span>
-          </label>
-          <p class="join-note" id="admin-login-error" style="display:none; color:#b3554a;"></p>
-          <button type="button" class="forgot-password-link" id="admin-forgot-password-toggle">Forgot password?</button>
-
-          <div class="forgot-password-panel" id="admin-forgot-password-panel" hidden>
-            <p class="modal-subtext" style="margin-top:14px;">Enter your admin email to request a verification code.</p>
-            <input type="email" id="admin-fp-email" placeholder="Admin email">
-            <button type="button" class="btn btn-ghost" id="admin-fp-send-code-btn">Send verification code</button>
-            <p class="join-note" id="admin-forgot-password-status"></p>
-
-            <div id="admin-fp-code-section" hidden>
-              <input type="text" id="admin-fp-code" placeholder="6-digit code" aria-label="6-digit verification code" inputmode="numeric" maxlength="6">
-              <button type="button" class="btn btn-ghost" id="admin-fp-verify-code-btn">Verify code</button>
-              <button type="button" class="forgot-password-link" id="admin-fp-resend-btn" style="margin-top:8px;">Resend code</button>
-            </div>
-
-            <div id="admin-fp-newpass-section" hidden>
-              <div class="password-field-wrap">
-                <input type="password" id="admin-fp-new-password" placeholder="New password">
-                <button type="button" class="password-toggle-btn" aria-label="Show password">
-                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-                </button>
-              </div>
-              <div class="password-field-wrap">
-                <input type="password" id="admin-fp-confirm-password" placeholder="Confirm new password">
-                <button type="button" class="password-toggle-btn" aria-label="Show password">
-                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-                </button>
-              </div>
-              <button type="button" class="btn btn-ghost" id="admin-forgot-password-submit">Reset password</button>
-            </div>
-            <p class="join-note">This is a prototype reset &mdash; without real email, the verification code is shown on screen instead of sent. A real system would only ever send it to the account's actual inbox.</p>
-          </div>
-
-          <div class="modal-actions">
-            <span></span>
-            <button type="submit" class="btn btn-primary">Log in</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="modal-step" data-step="verify" hidden>
-        <h3 data-i18n="admin_verify_h">Verify it's you</h3>
-        <p class="modal-subtext" id="admin-verify-sub" data-i18n="admin_verify_sub">A verification code has been sent to your admin email.</p>
-        <input type="text" id="admin-verify-code" placeholder="6-digit code" aria-label="6-digit verification code" inputmode="numeric" maxlength="6">
-        <p class="join-note" id="admin-verify-status" style="display:none; color:#b3554a;"></p>
-        <button type="button" class="forgot-password-link" id="admin-verify-resend-btn" style="margin-bottom:12px;" data-i18n="admin_verify_resend">Resend code</button>
-        <p class="join-note" data-i18n="admin_verify_prototype_note">This is a prototype &mdash; without real email, the code is shown on screen instead of sent. A real system would only ever send it to the account's actual inbox.</p>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-ghost" id="admin-verify-back-btn" data-i18n="btn_back">Back</button>
-          <button type="button" class="btn btn-primary" id="admin-verify-submit-btn" data-i18n="admin_verify_submit">Verify and log in</button>
-        </div>
-      </div>
-
-      <div class="modal-step" data-step="done" hidden>
-        <h3 data-i18n="admin_roster_h">Contributor roster</h3>
-        <p class="modal-subtext modal-done-text">Sample data for demonstration &mdash; this prototype has no real backend, so no actual contributor information is stored yet.</p>
-        <p class="admin-logged-in-as" id="admin-logged-in-as" style="display:inline-block;"></p>
-        <button type="button" class="btn btn-ghost" id="admin-logout-btn" style="margin-left:10px; padding:4px 12px; font-size:0.85rem;">Log out</button>
-
-        <div class="admin-stats-bar" id="admin-stats-bar"></div>
-
-        <div class="audit-log-panel" id="admin-audit-log-panel"></div>
-
-        <div class="disputes-panel" id="admin-disputes-panel"></div>
-
-        <div class="donations-panel" id="admin-donations-panel"></div>
-
-        <div class="cases-panel" id="admin-cases-panel"></div>
-
-        <div class="charge-panel">
-          <div class="charge-panel-row">
-            <div class="charge-input-row">
-              <span>$</span>
-              <input type="number" id="admin-charge-amount" placeholder="Funeral cost" aria-label="Funeral cost amount in dollars" min="0" step="1">
-            </div>
-            <button type="button" class="btn btn-primary" id="admin-charge-btn" data-i18n="admin_charge_btn">Charge all contributors</button>
-          </div>
-          <label class="terms-check" id="admin-use-donations-wrap" style="margin-top:8px;">
-            <input type="checkbox" id="admin-use-donations">
-            <span id="admin-use-donations-label">Use available donations to reduce this charge first ($0.00 available)</span>
-          </label>
-          <p class="charge-result" id="admin-charge-result"></p>
-          <button type="button" class="btn btn-ghost" id="admin-send-receipts-btn" hidden>Send receipts</button>
-        </div>
-
-        <div class="override-panel" style="margin-top:20px; border: 2px solid #b3554a; border-radius: 6px; padding: 16px; background: rgba(179, 85, 74, 0.06);">
-          <p style="margin:0 0 4px; font-weight:600; color:#b3554a;">&#9888; <span data-i18n="admin_override_h">Override charge</span></p>
-          <p class="join-note" style="margin:0 0 12px;" data-i18n="admin_override_desc">Charges all active contributors immediately, skipping document approval, invoice verification, and duplicate/waiting-period checks entirely. Use only when you need to charge before verification can happen. This is logged permanently and separately from normal charges.</p>
-          <input type="number" id="admin-override-amount" placeholder="Amount to charge ($)" aria-label="Override charge amount in dollars" min="0" step="1">
-          <label class="terms-check">
-            <input type="checkbox" id="admin-override-confirm">
-            <span data-i18n="admin_override_confirm_label">I understand this bypasses all verification and will charge real contributors immediately</span>
-          </label>
-          <button type="button" class="btn btn-primary" id="admin-override-btn" style="background:#b3554a; margin-top:8px;" disabled data-i18n="admin_override_btn">Override and charge now</button>
-          <p class="charge-result" id="admin-override-result"></p>
-        </div>
-
-        <div class="search-panel">
-          <input type="text" id="admin-search-tag" class="search-input" placeholder="Search by name, email, or phone" data-i18n-placeholder="admin_search_placeholder">
-          <input type="date" id="admin-search-dob" class="search-input search-input-date" aria-label="Search by date of birth">
-          <button type="button" class="btn btn-ghost search-clear-btn" id="admin-search-clear" data-i18n="admin_clear_btn">Clear</button>
-        </div>
-        <p class="search-result-count" id="admin-search-count"></p>
-
-        <div class="admin-table-wrap">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Date of birth</th>
-                <th>Payment method</th>
-                <th>Group</th>
-                <th>Joined</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="admin-contributor-rows">
-              <tr data-status="active" data-dob="1988-03-04" data-joined="2026-01-12">
-                <td>Amina Rahman</td>
-                <td>amina.r@example.com</td>
-                <td>(718) 555-0142</td>
-                <td>Mar 4, 1988</td>
-                <td>Card &middot;&middot;4471</td>
-                <td>A</td>
-                <td>Jan 12, 2026</td>
-                <td><span class="status-pill active">Active</span></td>
-                <td><button type="button" class="admin-row-action js-toggle-status">Withdraw</button></td>
-              </tr>
-              <tr data-status="active" data-dob="1993-07-27" data-joined="2026-03-21">
-                <td>Fatima Siddiqui</td>
-                <td>fatima.s@example.com</td>
-                <td>(929) 555-0110</td>
-                <td>Jul 27, 1993</td>
-                <td>Card &middot;&middot;1190</td>
-                <td>A</td>
-                <td>Mar 21, 2026</td>
-                <td><span class="status-pill active">Active</span></td>
-                <td><button type="button" class="admin-row-action js-toggle-status">Withdraw</button></td>
-              </tr>
-              <tr data-status="withdrawn" data-dob="1990-12-15" data-joined="2026-05-28">
-                <td>Layla Mansour</td>
-                <td>layla.m@example.com</td>
-                <td>(347) 555-0163</td>
-                <td>Dec 15, 1990</td>
-                <td>Card &middot;&middot;3367</td>
-                <td>A</td>
-                <td>May 28, 2026</td>
-                <td><span class="status-pill withdrawn">Withdrawn</span></td>
-                <td><button type="button" class="admin-row-action admin-row-action-activate js-toggle-status">Activate</button></td>
-              </tr>
-              <tr data-status="pending" data-dob="1981-09-02" data-joined="2026-04-09">
-                <td>Omar Daoud</td>
-                <td>omar.d@example.com</td>
-                <td>(646) 555-0175</td>
-                <td>Sep 2, 1981</td>
-                <td>Card &middot;&middot;5502</td>
-                <td>A</td>
-                <td>Apr 9, 2026</td>
-                <td><span class="status-pill pending">Payment failed</span></td>
-                <td><button type="button" class="admin-row-action js-toggle-status">Withdraw</button></td>
-              </tr>
-              <tr data-status="active" data-dob="1975-11-19" data-joined="2026-02-03">
-                <td>Yusuf Khan</td>
-                <td>yusuf.k@example.com</td>
-                <td>(516) 555-0198</td>
-                <td>Nov 19, 1975</td>
-                <td>Card &middot;&middot;8823</td>
-                <td>A</td>
-                <td>Feb 3, 2026</td>
-                <td><span class="status-pill active">Active</span></td>
-                <td><button type="button" class="admin-row-action js-toggle-status">Withdraw</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="reminder-panel" id="admin-reminder-panel"></div>
-
-        <div class="modal-actions">
-          <span></span>
-          <button type="button" class="btn btn-primary" id="admin-done-close">Close</button>
-        </div>
-      </div>
-    </form>
-  </div>
-</div>
-
-<script>
-  (function () {
-    const overlay = document.getElementById('admin-modal');
-    const closeBtn = document.getElementById('admin-modal-close');
-    const doneCloseBtn = document.getElementById('admin-done-close');
-    const form = document.getElementById('admin-modal-form');
-    const steps = Array.from(form.querySelectorAll('.modal-step'));
-    const loginError = document.getElementById('admin-login-error');
-    const loggedInAs = document.getElementById('admin-logged-in-as');
-    const forgotToggle = document.getElementById('admin-forgot-password-toggle');
-    const forgotPanel = document.getElementById('admin-forgot-password-panel');
-    const forgotStatus = document.getElementById('admin-forgot-password-status');
-    const forgotSubmit = document.getElementById('admin-forgot-password-submit');
-    const loginCore = document.getElementById('admin-login-core');
-    let currentAdmin = null;
-
-    function showStep(step) {
-      steps.forEach(s => { s.hidden = s.dataset.step !== String(step); });
-    }
-
-    async function openModal() {
-      overlay.hidden = false;
-      document.body.style.overflow = 'hidden';
-
-      // Try to restore a "remembered" admin session before showing the
-      // login form \u2014 same principle as the contributor side, but this
-      // still goes through the SAME real MFA-protected finishAdminLogin
-      // path, not a shortcut around it; a saved token only ever comes from
-      // having already completed that verification once.
-      const savedAdminToken = window.UUFFUNDS_BACKEND_CONNECTED ? window.uuffundsLoadSavedToken('admin') : null;
-      if (savedAdminToken) {
-        showStep('session-check');
-        try {
-          const me = await window.uuffundsApi('/api/admin/me', { token: savedAdminToken });
-          window.UUFFUNDS_ADMIN_TOKEN = savedAdminToken;
-          finishAdminLogin(me, true);
-          return;
-        } catch (err) {
-          window.uuffundsClearSession('admin');
-        }
-      }
-
-      showStep(1);
-      form.reset();
-      loginError.style.display = 'none';
-      forgotPanel.hidden = true;
-      forgotStatus.textContent = '';
-      document.getElementById('admin-fp-code-section').hidden = true;
-      document.getElementById('admin-fp-newpass-section').hidden = true;
-      loginCore.hidden = false;
-      pendingAdminLogin = null;
-      adminLoginCodeRecord = null;
-      adminLoginResendCooldownUntil = 0;
-      document.getElementById('admin-verify-status').style.display = 'none';
-      document.getElementById('admin-verify-code').value = '';
-      currentAdmin = null;
-      loggedInAs.textContent = '';
-      contributorRows = Array.from(document.querySelectorAll('#admin-contributor-rows tr'));
-      contributorRows.forEach(row => { row.style.display = ''; });
-      renderWaitingBadges();
-      setTimeout(() => document.getElementById('admin-email').focus(), 50);
-    }
-
-    function closeModal() {
-      overlay.hidden = true;
-      document.body.style.overflow = '';
-    }
-
-    document.querySelectorAll('.js-open-admin').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        openModal();
-      });
-    });
-
-    closeBtn.addEventListener('click', closeModal);
-    doneCloseBtn.addEventListener('click', closeModal);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) closeModal(); });
-
-    function finishAdminLogin(admin, rememberMe) {
-      currentAdmin = admin;
-      loggedInAs.textContent = `Logged in as ${admin.name}`;
-      if (!window.UUFFUNDS_BACKEND_CONNECTED) {
-        // The real backend already logs "Logged in" itself as part of
-        // verify-login-code; only write the local simulated entry when
-        // there's no real backend to have done that already.
-        window.uuffundsLogAdminAction(admin.name, 'Logged in');
-      }
-      if (typeof renderAuditLog === 'function') renderAuditLog();
-      // These need a valid admin token to actually succeed against the real
-      // backend, so they belong here \u2014 only after login has genuinely
-      // completed (MFA-verified or a restored "remembered" session) \u2014 not
-      // in openModal(), which used to call them unconditionally before any
-      // authentication existed at all.
-      if (typeof renderStats === 'function') renderStats();
-      if (typeof renderContributorRoster === 'function') renderContributorRoster();
-      if (typeof renderCases === 'function') renderCases();
-      if (typeof renderDisputes === 'function') renderDisputes();
-      if (typeof renderDonations === 'function') renderDonations();
-      if (typeof updateDonationsLabel === 'function') updateDonationsLabel();
-      if (window.UUFFUNDS_ADMIN_SESSION_TIMER) clearInterval(window.UUFFUNDS_ADMIN_SESSION_TIMER);
-      if (!rememberMe) {
-        window.UUFFUNDS_ADMIN_SESSION_TIMER = window.uuffundsStartSessionTimer(() => {
-          currentAdmin = null;
-          closeModal();
-        });
-      }
-      showStep('done');
-    }
-
-    document.getElementById('admin-logout-btn').addEventListener('click', () => {
-      currentAdmin = null;
-      window.UUFFUNDS_ADMIN_TOKEN = null;
-      window.uuffundsClearSession('admin');
-      if (window.UUFFUNDS_ADMIN_SESSION_TIMER) clearInterval(window.UUFFUNDS_ADMIN_SESSION_TIMER);
-      closeModal();
-    });
-
-    let pendingAdminLogin = null; // { admin, rememberMe } \u2014 set once password is verified, cleared once code is verified
-    let adminLoginCodeRecord = null;
-    let adminLoginResendCooldownUntil = 0;
-
-    function sendAdminLoginCode() {
-      adminLoginCodeRecord = window.uuffundsCreateVerificationCode();
-      const statusEl = document.getElementById('admin-verify-status');
-      statusEl.style.display = 'block';
-      statusEl.style.color = 'var(--teal-dark)';
-      statusEl.textContent = `Demo verification code (would normally be emailed, expires in 10 min): ${adminLoginCodeRecord.code}`;
-      document.getElementById('admin-verify-code').value = '';
-
-      adminLoginResendCooldownUntil = Date.now() + 20000;
-      const resendBtn = document.getElementById('admin-verify-resend-btn');
-      resendBtn.disabled = true;
-      const tick = setInterval(() => {
-        const secondsLeft = Math.ceil((adminLoginResendCooldownUntil - Date.now()) / 1000);
-        if (secondsLeft <= 0) {
-          resendBtn.disabled = false;
-          resendBtn.textContent = 'Resend code';
-          clearInterval(tick);
-        } else {
-          resendBtn.textContent = `Resend code (${secondsLeft}s)`;
-        }
-      }, 1000);
-    }
-
-    document.getElementById('admin-verify-resend-btn').addEventListener('click', async () => {
-      if (Date.now() < adminLoginResendCooldownUntil) return;
-
-      if (window.UUFFUNDS_BACKEND_CONNECTED) {
-        // NOTE: the backend only generates a fresh code as part of the login
-        // endpoint, which needs email+password again \u2014 there's no dedicated
-        // "resend" endpoint yet. Re-using the password briefly held from the
-        // initial submit works, but a real resend-only endpoint (email only,
-        // no password) would be the cleaner fix; worth adding to the backend.
-        if (!pendingAdminLogin || !pendingAdminLogin.password) return;
-        try {
-          await window.uuffundsApi('/api/auth/admins/login', {
-            method: 'POST', body: { email: pendingAdminLogin.email, password: pendingAdminLogin.password },
-          });
-          adminLoginResendCooldownUntil = Date.now() + 20000;
-          const resendBtn = document.getElementById('admin-verify-resend-btn');
-          resendBtn.disabled = true;
-          const tick = setInterval(() => {
-            const secondsLeft = Math.ceil((adminLoginResendCooldownUntil - Date.now()) / 1000);
-            if (secondsLeft <= 0) { resendBtn.disabled = false; resendBtn.textContent = 'Resend code'; clearInterval(tick); }
-            else resendBtn.textContent = `Resend code (${secondsLeft}s)`;
-          }, 1000);
-        } catch (err) { /* stay on the step; the original code may still work */ }
-        return;
-      }
-
-      sendAdminLoginCode();
-    });
-
-    document.getElementById('admin-verify-back-btn').addEventListener('click', () => {
-      pendingAdminLogin = null;
-      adminLoginCodeRecord = null;
-      showStep(1);
-    });
-
-    // The "Verify and log in" button is intentionally type="button" (not
-    // type="submit") since it shares a <form> with the step-1 email/password
-    // fields, and a submit here would incorrectly re-trigger THAT handler
-    // with stale/empty credentials. That means Enter doesn't reach it for
-    // free the way it does on step 1 \u2014 wire it explicitly instead, so
-    // typing the code and pressing Enter works the same as clicking.
-    document.getElementById('admin-verify-code').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        document.getElementById('admin-verify-submit-btn').click();
-      }
-    });
-
-    document.getElementById('admin-verify-submit-btn').addEventListener('click', async () => {
-      const statusEl = document.getElementById('admin-verify-status');
-      const entered = document.getElementById('admin-verify-code').value.trim();
-
-      if (window.UUFFUNDS_BACKEND_CONNECTED) {
-        try {
-          const result = await window.uuffundsApi('/api/auth/admins/verify-login-code', {
-            method: 'POST', body: { email: pendingAdminLogin.email, code: entered, rememberMe: pendingAdminLogin.rememberMe },
-          });
-          window.UUFFUNDS_ADMIN_TOKEN = result.token;
-          const rememberMe = pendingAdminLogin.rememberMe;
-          if (rememberMe) window.uuffundsSaveSession('admin', result.token);
-          else window.uuffundsClearSession('admin');
-          pendingAdminLogin = null;
-          finishAdminLogin(result.admin, rememberMe);
-        } catch (err) {
-          statusEl.style.display = 'block';
-          statusEl.style.color = '#b3554a';
-          statusEl.textContent = err.message || 'Incorrect code.';
-        }
-        return;
-      }
-
-      // --- Simulated fallback (no real backend configured yet) ---
-      const result = window.uuffundsCheckVerificationCode(adminLoginCodeRecord, entered);
-      if (!result.valid) {
-        statusEl.style.display = 'block';
-        statusEl.style.color = '#b3554a';
-        if (result.reason === 'expired') statusEl.textContent = 'Code expired. Request a new one.';
-        else if (result.reason === 'too_many') statusEl.textContent = 'Too many incorrect attempts. Request a new code.';
-        else statusEl.textContent = `Incorrect code. ${result.attemptsLeft} attempt(s) left.`;
-        return;
-      }
-      const { admin, rememberMe } = pendingAdminLogin;
-      pendingAdminLogin = null;
-      adminLoginCodeRecord = null;
-      finishAdminLogin(admin, rememberMe);
-    });
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('admin-email').value.trim();
-      const password = document.getElementById('admin-password').value;
-      const rememberMe = document.getElementById('admin-remember-me').checked;
-
-      if (window.UUFFUNDS_BACKEND_CONNECTED) {
-        try {
-          await window.uuffundsApi('/api/auth/admins/login', { method: 'POST', body: { email, password } });
-          loginError.style.display = 'none';
-          // The real backend already generated and (eventually) emailed a
-          // real code as part of the call above \u2014 unlike the simulated
-          // path, there's nothing further to trigger here, just show the step.
-          pendingAdminLogin = { email, password, rememberMe };
-          document.getElementById('admin-verify-sub').textContent = window.uuffundsT('admin_verify_sub_email', { email });
-          document.getElementById('admin-verify-status').style.display = 'none';
-          showStep('verify');
-          setTimeout(() => document.getElementById('admin-verify-code').focus(), 50);
-        } catch (err) {
-          loginError.textContent = err.status === 429 ? err.message : 'Incorrect email or password.';
-          loginError.style.display = 'block';
-        }
-        return;
-      }
-
-      // --- Simulated fallback (no real backend configured yet) ---
-      const rateCheck = window.uuffundsCheckRateLimit(email);
-      if (rateCheck.locked) {
-        loginError.textContent = `Too many failed attempts. Try again in ${rateCheck.secondsLeft}s.`;
-        loginError.style.display = 'block';
-        return;
-      }
-
-      const admin = await window.uuffundsAdminLogin(email, password);
-      if (!admin) {
-        window.uuffundsRecordLoginFailure(email);
-        loginError.textContent = 'Incorrect email or password.';
-        loginError.style.display = 'block';
-        return;
-      }
-      window.uuffundsRecordLoginSuccess(email);
-      loginError.style.display = 'none';
-
-      // Password is correct, but login isn't complete yet \u2014 a verification
-      // code is required for every admin login, not just password resets,
-      // since a leaked admin password alone should never be enough on its own.
-      pendingAdminLogin = { admin, rememberMe };
-      document.getElementById('admin-verify-sub').textContent = window.uuffundsT('admin_verify_sub_email', { email: admin.email });
-      document.getElementById('admin-verify-status').style.display = 'none';
-      showStep('verify');
-      sendAdminLoginCode();
-      setTimeout(() => document.getElementById('admin-verify-code').focus(), 50);
-    });
-
-    forgotToggle.addEventListener('click', () => {
-      forgotPanel.hidden = !forgotPanel.hidden;
-      forgotStatus.textContent = '';
-      document.getElementById('admin-fp-code-section').hidden = true;
-      document.getElementById('admin-fp-newpass-section').hidden = true;
-      if (!forgotPanel.hidden) {
-        document.getElementById('admin-fp-email').value = document.getElementById('admin-email').value;
-        document.getElementById('admin-fp-email').focus();
-      }
-    });
-
-    let adminResetCodeRecord = null;
-    let adminResetVerifiedEmail = null;
-    let adminResendCooldownUntil = 0;
-
-    function sendAdminResetCode() {
-      adminResetCodeRecord = window.uuffundsCreateVerificationCode();
-      forgotStatus.style.color = 'var(--teal-dark)';
-      forgotStatus.textContent = `Demo verification code (would normally be emailed, expires in 10 min): ${adminResetCodeRecord.code}`;
-      document.getElementById('admin-fp-code-section').hidden = false;
-      document.getElementById('admin-fp-code').value = '';
-      document.getElementById('admin-fp-code').focus();
-
-      adminResendCooldownUntil = Date.now() + 20000;
-      const resendBtn = document.getElementById('admin-fp-resend-btn');
-      resendBtn.disabled = true;
-      const tick = setInterval(() => {
-        const secondsLeft = Math.ceil((adminResendCooldownUntil - Date.now()) / 1000);
-        if (secondsLeft <= 0) {
-          resendBtn.disabled = false;
-          resendBtn.textContent = 'Resend code';
-          clearInterval(tick);
-        } else {
-          resendBtn.textContent = `Resend code (${secondsLeft}s)`;
-        }
-      }, 1000);
-    }
-
-    // Same gap as the main verification step above: every button in this
-    // forgot-password flow is type="button" for the same reason (shared
-    // form with step 1), so Enter needs wiring explicitly at each step.
-    document.getElementById('admin-fp-email').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('admin-fp-send-code-btn').click(); }
-    });
-    document.getElementById('admin-fp-code').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('admin-fp-verify-code-btn').click(); }
-    });
-    document.getElementById('admin-fp-new-password').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('admin-forgot-password-submit').click(); }
-    });
-    document.getElementById('admin-fp-confirm-password').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('admin-forgot-password-submit').click(); }
-    });
-
-    document.getElementById('admin-fp-send-code-btn').addEventListener('click', () => {
-      const email = document.getElementById('admin-fp-email').value.trim();
-      if (!email) {
-        forgotStatus.style.color = '#b3554a';
-        forgotStatus.textContent = 'Enter your admin email first.';
-        return;
-      }
-      if (!window.UUFFUNDS_ADMINS[email.toLowerCase().trim()]) {
-        forgotStatus.style.color = '#b3554a';
-        forgotStatus.textContent = 'No admin account found for that email.';
-        return;
-      }
-      sendAdminResetCode();
-    });
-
-    document.getElementById('admin-fp-resend-btn').addEventListener('click', () => {
-      if (Date.now() < adminResendCooldownUntil) return;
-      sendAdminResetCode();
-    });
-
-    document.getElementById('admin-fp-verify-code-btn').addEventListener('click', () => {
-      const entered = document.getElementById('admin-fp-code').value.trim();
-      const result = window.uuffundsCheckVerificationCode(adminResetCodeRecord, entered);
-      if (!result.valid) {
-        forgotStatus.style.color = '#b3554a';
-        if (result.reason === 'expired') forgotStatus.textContent = 'Code expired. Request a new one.';
-        else if (result.reason === 'too_many') forgotStatus.textContent = 'Too many incorrect attempts. Request a new code.';
-        else forgotStatus.textContent = `Incorrect code. ${result.attemptsLeft} attempt(s) left.`;
-        return;
-      }
-      adminResetVerifiedEmail = document.getElementById('admin-fp-email').value.trim();
-      adminResetCodeRecord = null;
-      forgotStatus.style.color = 'var(--teal-dark)';
-      forgotStatus.textContent = 'Code verified. Choose your new password.';
-      document.getElementById('admin-fp-newpass-section').hidden = false;
-      document.getElementById('admin-fp-new-password').focus();
-    });
-
-    forgotSubmit.addEventListener('click', async () => {
-      if (!adminResetVerifiedEmail) return;
-      const email = adminResetVerifiedEmail;
-      const newPassword = document.getElementById('admin-fp-new-password').value;
-      const confirmPassword = document.getElementById('admin-fp-confirm-password').value;
-
-      if (!newPassword || !confirmPassword) {
-        forgotStatus.style.color = '#b3554a';
-        forgotStatus.textContent = 'Fill in both password fields.';
-        return;
-      }
-      if (newPassword !== confirmPassword) {
-        forgotStatus.style.color = '#b3554a';
-        forgotStatus.textContent = 'Passwords do not match.';
-        return;
-      }
-      if (newPassword.length < 6) {
-        forgotStatus.style.color = '#b3554a';
-        forgotStatus.textContent = 'Choose a password at least 6 characters long.';
-        return;
-      }
-
-      const success = await window.uuffundsResetAdminPassword(email, newPassword);
-      if (!success) {
-        forgotStatus.style.color = '#b3554a';
-        forgotStatus.textContent = 'No admin account found for that email.';
-        return;
-      }
-
-      forgotStatus.style.color = 'var(--teal-dark)';
-      forgotStatus.textContent = 'Password updated. You can now log in with your new password.';
-      document.getElementById('admin-email').value = email;
-      document.getElementById('admin-fp-new-password').value = '';
-      document.getElementById('admin-fp-confirm-password').value = '';
-      document.getElementById('admin-fp-newpass-section').hidden = true;
-      document.getElementById('admin-fp-code-section').hidden = true;
-      adminResetCodeRecord = null;
-      adminResetVerifiedEmail = null;
-    });
-
-    // Charge all contributors
-    const chargeBtn = document.getElementById('admin-charge-btn');
-    const chargeAmountInput = document.getElementById('admin-charge-amount');
-    const chargeResult = document.getElementById('admin-charge-result');
-    const sendReceiptsBtn = document.getElementById('admin-send-receipts-btn');
-    let lastChargeBatch = null;
-    let contributorRows = Array.from(document.querySelectorAll('#admin-contributor-rows tr'));
-
-    // Same gap as the login/payment forms elsewhere: this is type="button"
-    // (not part of a dedicated <form>), so Enter doesn't reach it for free.
-    // Wiring it for consistency \u2014 the button is already gated behind
-    // document approval and a selected case, so this doesn't add real risk,
-    // just removes an inconsistent bit of friction on the one page where
-    // muscle memory ("type a number, hit Enter") is most likely to kick in.
-    chargeAmountInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !chargeBtn.disabled) { e.preventDefault(); chargeBtn.click(); }
-    });
-
-    // Override charge \u2014 deliberately requires the confirm checkbox before
-    // the button even becomes clickable, on top of the backend's own
-    // confirmOverride requirement. Two separate places have to agree this
-    // is intentional before anything happens.
-    const overrideAmountInput = document.getElementById('admin-override-amount');
-    const overrideConfirmCheckbox = document.getElementById('admin-override-confirm');
-    const overrideBtn = document.getElementById('admin-override-btn');
-    const overrideResult = document.getElementById('admin-override-result');
-
-    overrideConfirmCheckbox.addEventListener('change', () => {
-      overrideBtn.disabled = !overrideConfirmCheckbox.checked;
-    });
-
-    overrideBtn.addEventListener('click', async () => {
-      const amount = parseFloat(overrideAmountInput.value);
-      if (!amount || amount <= 0) {
-        overrideResult.textContent = 'Enter an amount greater than $0 first.';
-        overrideResult.style.color = '#b3554a';
-        return;
-      }
-
-      if (window.UUFFUNDS_BACKEND_CONNECTED) {
-        overrideBtn.disabled = true;
-        overrideBtn.textContent = 'Charging\u2026';
-        try {
-          const job = await window.uuffundsApi('/api/admin/quick-charge-override', {
-            method: 'POST', token: window.UUFFUNDS_ADMIN_TOKEN,
-            body: { amountCents: Math.round(amount * 100), useDonations: false, confirmOverride: true },
-          });
-          const result = await window.uuffundsPollChargeJob(job.jobId, (processed, total) => {
-            overrideResult.style.color = 'var(--teal-dark)';
-            overrideResult.textContent = `Charging\u2026 ${processed} of ${total} contributors processed.`;
-          });
-          overrideResult.style.color = 'var(--teal-dark)';
-          overrideResult.textContent = `Override complete \u2014 ${result.contributorCount} contributors charged $${result.shareAmount.toFixed(2)} each. Case ${job.caseId} created for the record.`;
-          overrideAmountInput.value = '';
-          overrideConfirmCheckbox.checked = false;
-          overrideBtn.disabled = true;
-          if (typeof renderAuditLog === 'function') renderAuditLog();
-          if (typeof renderContributorRoster === 'function') renderContributorRoster();
-        } catch (err) {
-          overrideResult.style.color = '#b3554a';
-          overrideResult.textContent = err.message || 'Override charge failed.';
-        } finally {
-          overrideBtn.textContent = 'Override and charge now';
-        }
-        return;
-      }
-
-      // --- Simulated fallback ---
-      // The demo charge flow doesn't require document/case verification to
-      // begin with, so this reuses that same simulated logic \u2014 the only
-      // real difference in demo mode is that this logs distinctly as an
-      // override, matching the real backend's behavior in spirit.
-      const activeRows = contributorRows.filter(r => r.dataset.status === 'active');
-      if (activeRows.length === 0) {
-        overrideResult.style.color = '#b3554a';
-        overrideResult.textContent = 'No active contributors to charge.';
-        return;
-      }
-      const share = amount / activeRows.length;
-      window.uuffundsLogAdminAction(
-        currentAdmin ? currentAdmin.name : 'Unknown admin',
-        `OVERRIDE CHARGE (simulated): $${amount.toFixed(2)} with no document/invoice/duplicate verification.`
-      );
-      overrideResult.style.color = 'var(--teal-dark)';
-      overrideResult.textContent = `Override complete (simulated) \u2014 ${activeRows.length} contributors charged $${share.toFixed(2)} each.`;
-      overrideAmountInput.value = '';
-      overrideConfirmCheckbox.checked = false;
-      overrideBtn.disabled = true;
-      if (typeof renderAuditLog === 'function') renderAuditLog();
-    });
-
-    sendReceiptsBtn.addEventListener('click', () => {
-      if (!lastChargeBatch) return;
-      const { rows, share, caseLabel, date } = lastChargeBatch;
-      const bcc = rows.map(r => r.email).join(',');
-      const subject = `Your UUFFUNDS contribution receipt`;
-      const body =
-        `Assalamu alaikum,\n\n` +
-        `This confirms your equal-share contribution was processed:\n\n` +
-        `Amount: $${share.toFixed(2)}\n` +
-        `For: ${caseLabel}\n` +
-        `Date: ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}\n\n` +
-        `Thank you for being part of the covenant.\n\nUUFFUNDS`;
-
-      const mailtoLink = `mailto:?bcc=${encodeURIComponent(bcc)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      window.location.href = mailtoLink;
-    });
-
-    // Live contributor stats
-    const statsBar = document.getElementById('admin-stats-bar');
-    function renderStats() {
-      const total = contributorRows.length;
-      const active = contributorRows.filter(r => r.dataset.status === 'active').length;
-      const onHold = contributorRows.filter(r => r.dataset.status === 'hold').length;
-      const declined = contributorRows.filter(r => r.dataset.status === 'pending').length;
-      const withdrawn = contributorRows.filter(r => r.dataset.status === 'withdrawn').length;
-      const donationsAvailable = window.uuffundsAvailableDonations ? window.uuffundsAvailableDonations() : 0;
-      statsBar.innerHTML = `
-        <div class="admin-stat-chip total"><span class="stat-num">${total}</span><span class="stat-label">Total contributors</span></div>
-        <div class="admin-stat-chip"><span class="stat-num">${active}</span><span class="stat-label">Active</span></div>
-        <div class="admin-stat-chip hold-stat"><span class="stat-num">${onHold}</span><span class="stat-label">On hold</span></div>
-        <div class="admin-stat-chip declined"><span class="stat-num">${declined}</span><span class="stat-label">Payment failed</span></div>
-        <div class="admin-stat-chip withdrawn-stat"><span class="stat-num">${withdrawn}</span><span class="stat-label">Withdrawn</span></div>
-        <div class="admin-stat-chip donations-stat"><span class="stat-num">$${donationsAvailable.toFixed(2)}</span><span class="stat-label">Donations available</span></div>
-      `;
-    }
-    renderStats();
-
-    async function renderContributorRoster() {
-      if (!window.UUFFUNDS_BACKEND_CONNECTED) return;
-      document.getElementById('admin-contributor-rows').innerHTML = '<tr><td colspan="9" style="color:#7a7b6f;">Loading contributors\u2026</td></tr>';
-      try {
-        const real = await window.uuffundsApi('/api/admin/contributors', { token: window.UUFFUNDS_ADMIN_TOKEN });
-        const esc = window.uuffundsEscapeHtml;
-        const statusMap = { active: 'active', on_hold: 'hold', payment_failed: 'pending', withdrawn: 'withdrawn' };
-        const statusLabelMap = { active: 'Active', on_hold: 'On hold', payment_failed: 'Payment failed', withdrawn: 'Withdrawn' };
-        document.getElementById('admin-contributor-rows').innerHTML = real.map(c => {
-          const displayStatus = statusMap[c.status] || 'active';
-          const isWithdrawn = c.status === 'withdrawn';
-          return `
-            <tr data-status="${displayStatus}" data-dob="${esc(c.dob || '')}" data-joined="${esc(c.joined_at || '')}" data-contributor-id="${esc(c.id)}">
-              <td>${esc(c.first_name)} ${esc(c.last_name)}</td>
-              <td>${esc(c.email)}</td>
-              <td>${esc(c.phone)}</td>
-              <td>${c.dob ? formatCaseDate(c.dob) : '\u2014'}</td>
-              <td>${c.card_last4 ? 'Card &middot;&middot;' + esc(c.card_last4) : 'No card on file'}</td>
-              <td>${esc(c.group_label || 'A')}</td>
-              <td>${c.joined_at ? formatCaseDate(c.joined_at) : '\u2014'}</td>
-              <td><span class="status-pill ${displayStatus}">${statusLabelMap[c.status] || 'Active'}</span></td>
-              <td><button type="button" class="admin-row-action js-toggle-status ${isWithdrawn ? 'admin-row-action-activate' : ''}">${isWithdrawn ? 'Activate' : 'Withdraw'}</button></td>
-            </tr>
-          `;
-        }).join('');
-        contributorRows = Array.from(document.querySelectorAll('#admin-contributor-rows tr'));
-        renderStats();
-        renderWaitingBadges();
-      } catch (err) {
-        document.getElementById('admin-contributor-rows').innerHTML = `<tr><td colspan="9" style="color:#b3554a;">Could not load contributors: ${err.message || 'network error'}</td></tr>`;
-      }
-    }
-
-    // Allows other modals (e.g. a contributor changing their own status) to
-    // refresh this dashboard's derived views without needing to know its internals.
-    window.uuffundsRefreshAdminDashboard = function () {
-      renderStats();
-      if (typeof renderWaitingBadges === 'function') renderWaitingBadges();
-      if (typeof renderReminders === 'function') renderReminders();
-      if (typeof renderAuditLog === 'function') renderAuditLog();
-    };
-
-    // Mark contributors still in their 30-day waiting period
-    const WAITING_PERIOD_DAYS_DISPLAY = 30;
-    function renderWaitingBadges() {
-      const now = new Date();
-      contributorRows.forEach(row => {
-        if (row.dataset.status !== 'active' || !row.dataset.joined) return;
-        const joinedDate = new Date(row.dataset.joined);
-        const daysSinceJoined = (now - joinedDate) / (1000 * 60 * 60 * 24);
-        const pill = row.querySelector('.status-pill');
-        if (daysSinceJoined < WAITING_PERIOD_DAYS_DISPLAY) {
-          pill.textContent = 'Waiting period';
-          pill.classList.add('waiting');
-        } else {
-          pill.classList.remove('waiting');
-          if (pill.classList.contains('active')) pill.textContent = 'Active';
-        }
-      });
-    }
-    renderWaitingBadges();
-
-    // Audit log: every admin action, attributed to the admin who did it
-    const auditLogPanel = document.getElementById('admin-audit-log-panel');
-    function renderAuditLog() {
-      const log = window.UUFFUNDS_AUDIT_LOG || [];
-      if (log.length === 0) {
-        auditLogPanel.innerHTML = '';
-        return;
-      }
-      const esc = window.uuffundsEscapeHtml;
-      const rowsHtml = log.slice(0, 15).map(entry => `
-        <div class="audit-log-row">
-          <span class="audit-log-admin">${esc(entry.adminName)}</span>
-          <span class="audit-log-action">${esc(entry.action)}</span>
-          <span class="audit-log-time">${new Date(entry.date).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
-        </div>
-      `).join('');
-      auditLogPanel.innerHTML = `
-        <div class="audit-log-inner">
-          <p class="audit-log-title">Audit log</p>
-          <div class="audit-log-rows">${rowsHtml}</div>
-        </div>
-      `;
-    }
-    renderAuditLog();
-
-    // Donations: optional one-time gifts toward operating costs, separate
-    // from per-funeral equal-share charges.
-    const donationsPanel = document.getElementById('admin-donations-panel');
-
-    async function renderDonations() {
-      let donations, used, available;
-      if (window.UUFFUNDS_BACKEND_CONNECTED) {
-        donationsPanel.innerHTML = '<p class="donations-panel-title">Donations</p><p class="donations-panel-total" style="color:#7a7b6f;">Loading\u2026</p>';
-        try {
-          const real = await window.uuffundsApi('/api/admin/donations', { token: window.UUFFUNDS_ADMIN_TOKEN });
-          donations = real.donations.map(d => ({
-            donorName: d.donor_name, anonymous: !!d.anonymous, amount: d.amount, platformAmount: d.platform_amount,
-          }));
-          used = real.donations.reduce((sum, d) => sum + d.amount_used, 0);
-          available = real.availableTotal;
-        } catch (err) {
-          donationsPanel.innerHTML = `<p class="donations-panel-title">Donations</p><p class="donations-panel-total" style="color:#b3554a;">Could not load donations: ${err.message || 'network error'}</p>`;
-          return;
-        }
-      } else {
-        donations = window.UUFFUNDS_DONATIONS || [];
-        used = window.UUFFUNDS_DONATIONS_USED || 0;
-        available = window.uuffundsAvailableDonations();
-      }
-
-      if (donations.length === 0) {
-        donationsPanel.innerHTML = `
-          <div class="donations-panel-inner">
-            <p class="donations-panel-title">Donations</p>
-            <p class="donations-panel-total">No donations yet.</p>
-          </div>
-        `;
-        return;
-      }
-      const esc = window.uuffundsEscapeHtml;
-
-      // Two separate pools, each shown as its own section: the funeral fund
-      // (what "Use available donations" can actually draw from when
-      // charging a case) and platform support (never touches a funeral
-      // charge \u2014 informational only). A split donation contributes its
-      // relevant portion to BOTH sections, not the full amount to either.
-      const funeralRows = donations
-        .map(d => ({ ...d, portion: d.amount - (d.platformAmount || 0) }))
-        .filter(d => d.portion > 0)
-        .reverse();
-      const platformRows = donations
-        .map(d => ({ ...d, portion: d.platformAmount || 0 }))
-        .filter(d => d.portion > 0)
-        .reverse();
-      const funeralRaised = funeralRows.reduce((sum, d) => sum + d.portion, 0);
-      const platformRaised = platformRows.reduce((sum, d) => sum + d.portion, 0);
-
-      const donorLabel = (d) => (d.anonymous || !d.donorName) ? 'Anonymous donor' : esc(d.donorName);
-      const funeralRowsHtml = funeralRows.map(d => `
-        <div class="donation-row">
-          <span class="${(d.anonymous || !d.donorName) ? 'donation-row-anon' : 'donation-row-donor'}">${donorLabel(d)}${d.portion < d.amount ? ' &middot; partial (split)' : ''}</span>
-          <span class="donation-row-amount">$${d.portion.toFixed(2)}</span>
-        </div>
-      `).join('');
-      const platformRowsHtml = platformRows.map(d => `
-        <div class="donation-row">
-          <span class="${(d.anonymous || !d.donorName) ? 'donation-row-anon' : 'donation-row-donor'}">${donorLabel(d)}${d.portion < d.amount ? ' &middot; partial (split)' : ''}</span>
-          <span class="donation-row-amount">$${d.portion.toFixed(2)}</span>
-        </div>
-      `).join('');
-
-      donationsPanel.innerHTML = `
-        <div class="donations-panel-inner">
-          <p class="donations-panel-title">Funeral fund</p>
-          <p class="donations-panel-total">$${funeralRaised.toFixed(2)} raised \u2014 $${used.toFixed(2)} applied to funeral charges so far, $${available.toFixed(2)} available to apply now</p>
-          ${funeralRowsHtml || '<p class="join-note" style="margin:4px 0 0;">No funeral-fund donations yet.</p>'}
-        </div>
-        <div class="donations-panel-inner" style="margin-top:16px;">
-          <p class="donations-panel-title">Platform fund</p>
-          <p class="donations-panel-total">$${platformRaised.toFixed(2)} raised for UUFFUNDS's own operating costs \u2014 never applied to a funeral charge</p>
-          ${platformRowsHtml || '<p class="join-note" style="margin:4px 0 0;">No platform donations yet.</p>'}
-        </div>
-      `;
-    }
-    renderDonations();
-
-    // Disputes: contributors dispute a specific charge; admin upholds or credits it
-    const disputesPanel = document.getElementById('admin-disputes-panel');
-
-    function fmtDisputeDate(d) {
-      return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    }
-
-    async function renderDisputes() {
-      if (window.UUFFUNDS_BACKEND_CONNECTED) {
-        disputesPanel.innerHTML = '<p class="donations-panel-title" style="margin-bottom:4px;">Disputes</p><p class="donations-panel-total" style="color:#7a7b6f;">Loading\u2026</p>';
-        try {
-          const realDisputes = await window.uuffundsApi('/api/admin/disputes?status=pending', { token: window.UUFFUNDS_ADMIN_TOKEN });
-          window.UUFFUNDS_DISPUTES = realDisputes.map(d => ({
-            id: d.id,
-            status: 'Pending',
-            contributorName: `${d.first_name} ${d.last_name}`,
-            amount: d.amount,
-            chargeDate: d.charged_at,
-            description: d.deceased_name ? `Funeral request (${d.deceased_name})` : 'Funeral request',
-            dateFiled: d.filed_at,
-            reason: d.reason,
-          }));
-        } catch (err) {
-          disputesPanel.innerHTML = `<p class="donations-panel-title" style="margin-bottom:4px;">Disputes</p><p class="donations-panel-total" style="color:#b3554a;">Could not load disputes: ${err.message || 'network error'}</p>`;
-          return;
-        }
-      }
-      const disputes = (window.UUFFUNDS_DISPUTES || []).filter(d => d.status === 'Pending');
-      if (disputes.length === 0) {
-        disputesPanel.innerHTML = `<p class="donations-panel-title" style="margin-bottom:4px;">Disputes</p><p class="donations-panel-total">No pending disputes.</p>`;
-        return;
-      }
-      const esc = window.uuffundsEscapeHtml;
-      const cardsHtml = disputes.map(d => `
-        <div class="dispute-card">
-          <div class="dispute-card-head">
-            <div>
-              <div class="dispute-card-name">${esc(d.contributorName)}</div>
-              <div class="dispute-card-meta">Disputing $${d.amount.toFixed(2)} charged ${fmtDisputeDate(d.chargeDate)} for ${esc(d.description)} &mdash; filed ${fmtDisputeDate(d.dateFiled)}</div>
-            </div>
-          </div>
-          <div class="dispute-card-reason">"${esc(d.reason)}"</div>
-          <div class="dispute-card-actions">
-            <button type="button" class="dispute-action-btn uphold js-resolve-dispute" data-dispute-id="${esc(d.id)}" data-resolution="uphold">Uphold charge</button>
-            <button type="button" class="dispute-action-btn credit js-resolve-dispute" data-dispute-id="${esc(d.id)}" data-resolution="credit">Credit contributor</button>
-          </div>
-        </div>
-      `).join('');
-      disputesPanel.innerHTML = `
-        <div class="disputes-panel-inner">
-          <p class="disputes-panel-title">Disputes</p>
-          <p class="disputes-panel-note">Filing a dispute doesn't pause a contributor's status &mdash; they remain active and are still charged for other funerals while a dispute is pending. Crediting a dispute applies the amount toward that contributor's next charge; UUFFUNDS holds no reserve to issue cash refunds from.</p>
-          ${cardsHtml}
-        </div>
-      `;
-    }
-    renderDisputes();
-
-    disputesPanel.addEventListener('click', async (e) => {
-      const btn = e.target.closest('.js-resolve-dispute');
-      if (!btn) return;
-
-      if (window.UUFFUNDS_BACKEND_CONNECTED) {
-        try {
-          await window.uuffundsApi(`/api/admin/disputes/${btn.dataset.disputeId}/resolve`, {
-            method: 'POST', token: window.UUFFUNDS_ADMIN_TOKEN,
-            body: { resolution: btn.dataset.resolution },
-          });
-        } catch (err) { /* re-render will reflect current real state either way */ }
-        renderDisputes();
-        renderStats();
-        if (typeof renderAuditLog === 'function') renderAuditLog();
-        return;
-      }
-
-      const resolved = window.uuffundsResolveDispute(btn.dataset.disputeId, btn.dataset.resolution);
-      if (resolved) {
-        window.uuffundsLogAdminAction(
-          currentAdmin ? currentAdmin.name : 'Unknown admin',
-          `${btn.dataset.resolution === 'credit' ? 'Credited' : 'Upheld'} dispute ${resolved.id} for ${resolved.contributorName} ($${resolved.amount.toFixed(2)})`
-        );
-        if (typeof renderAuditLog === 'function') renderAuditLog();
-      }
-      renderDisputes();
-      renderStats();
-    });
-
-    // Funeral cases: links death reports / invoices to the resulting charge
-    const casesPanel = document.getElementById('admin-cases-panel');
-    let selectedCaseId = null;
-
-    function formatCaseDate(d) {
-      const date = (d instanceof Date) ? d : new Date(d);
-      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    }
-
-    function docLinkHtml(doc, label) {
-      if (!doc) return `<span class="doc-missing">${label}: not provided</span>`;
-      const esc = window.uuffundsEscapeHtml;
-      if (doc.docId) {
-        // A plain <a href> can't carry the admin's Bearer token, so this
-        // fetches the file with proper auth and opens it via a blob URL
-        // instead \u2014 see the js-view-document click handler below.
-        return `<button type="button" class="doc-link js-view-document" data-doc-id="${esc(doc.docId)}" style="background:none;border:none;padding:0;text-decoration:underline;cursor:pointer;font:inherit;">${label}: ${esc(doc.name)}</button>`;
-      }
-      if (!doc.dataUrl) return `<span class="doc-missing">${label}: not provided</span>`;
-      return `<a href="${doc.dataUrl}" target="_blank" rel="noopener" class="doc-link">${label}: ${esc(doc.name)}</a>`;
-    }
-
-    async function renderCases() {
-      if (window.UUFFUNDS_BACKEND_CONNECTED) {
-        casesPanel.innerHTML = '<p class="donations-panel-title" style="margin-bottom:4px;">Funeral cases</p><p class="donations-panel-total" style="color:#7a7b6f;">Loading\u2026</p>';
-        try {
-          const realCases = await window.uuffundsApi('/api/admin/cases', { token: window.UUFFUNDS_ADMIN_TOKEN });
-          window.UUFFUNDS_CASES = realCases.map(c => {
-            const docByType = (type) => (c.documents || []).find(d => d.type === type);
-            const docEntry = (type) => {
-              const d = docByType(type);
-              return d ? { name: d.original_filename || type, docId: d.id } : null;
-            };
-            return {
-              id: c.id,
-              deceased: c.deceased_name,
-              source: c.source === 'individual_report' ? 'Individual report' : 'Funeral home invoice',
-              status: c.status === 'charged' ? 'Charged'
-                : c.status === 'invoice_submitted' ? 'Invoice submitted \u2014 pending admin review'
-                : 'Reported \u2014 awaiting funeral home invoice',
-              invoiceAmount: c.invoice_amount,
-              documentsApproved: !!c.documents_approved,
-              possibleDuplicateOf: c.possible_duplicate_of,
-              duplicateDismissed: !!c.duplicate_dismissed,
-              waitingPeriodFlag: !!c.waiting_period_flag,
-              waitingPeriodDismissed: !!c.waiting_period_dismissed,
-              dateReported: c.reported_at,
-              hospital: c.hospital,
-              hospitalAddress: c.hospital_address,
-              reporterName: c.reporter_name,
-              reporterPhone: c.reporter_phone,
-              reporterRelationship: c.reporter_relationship,
-              reporterAddress: c.reporter_address,
-              funeralHome: c.funeral_home_name,
-              funeralHomeEmail: c.funeral_home_contact_email,
-              funeralHomeStripeAccountId: c.funeral_home_stripe_account_id,
-              funeralHomePayoutStatus: c.funeral_home_payout_status,
-              documents: {
-                invoice: docEntry('invoice'),
-                deathCert: docEntry('death_certificate'),
-                burialPermit: docEntry('burial_permit'),
-              },
-              // TODO: the backend doesn't have a per-case charge-history
-              // endpoint yet, so this stays empty for real cases until one
-              // exists \u2014 the case-charge-summary table already has the data.
-              chargeLog: [],
-            };
-          });
-        } catch (err) {
-          casesPanel.innerHTML = `<p class="donations-panel-title" style="margin-bottom:4px;">Funeral cases</p><p class="donations-panel-total" style="color:#b3554a;">Could not load cases: ${err.message || 'network error'}</p>`;
-          return;
-        }
-      }
-
-      const cases = window.UUFFUNDS_CASES || [];
-      if (cases.length === 0) {
-        casesPanel.innerHTML = `<p class="donations-panel-title" style="margin-bottom:4px;">Funeral cases</p><p class="donations-panel-total">No cases reported yet.</p>`;
-        return;
-      }
-
-      const cardsHtml = cases.slice().reverse().map(c => {
-        const isCharged = c.status === 'Charged';
-        const hasDuplicateWarning = c.possibleDuplicateOf && !c.duplicateDismissed;
-        const hasWaitingPeriodWarning = c.waitingPeriodFlag && !c.waitingPeriodDismissed;
-        const hasDocs = c.documents && (c.documents.invoice || c.documents.deathCert || c.documents.burialPermit);
-        const canCharge = !isCharged && c.invoiceAmount && c.documentsApproved && !hasDuplicateWarning && !hasWaitingPeriodWarning;
-        const pillClass = isCharged ? 'charged' : (canCharge ? 'ready' : '');
-        const esc = window.uuffundsEscapeHtml;
-
-        const duplicateHtml = hasDuplicateWarning ? `
-          <div class="case-duplicate-warning">
-            &#9888; Possible duplicate of <strong>${esc(c.possibleDuplicateOf)}</strong> (same deceased name). Charging is blocked until this is resolved.
-            <button type="button" class="case-mini-btn js-dismiss-duplicate" data-case-id="${esc(c.id)}">Not a duplicate</button>
-          </div>` : '';
-
-        const waitingPeriodHtml = hasWaitingPeriodWarning ? `
-          <div class="case-duplicate-warning">
-            &#9888; Reported by a contributor still in their 30-day waiting period, and not marked accidental. Per the fund's anti-fraud policy, this case is held for admin review before it can be charged. Charging is blocked until this is resolved.
-            <button type="button" class="case-mini-btn js-dismiss-waiting-period" data-case-id="${esc(c.id)}">Approve anyway</button>
-          </div>` : '';
-
-        const docsHtml = `
-          <div class="case-docs">
-            <div class="case-docs-title">Documents</div>
-            <div class="case-docs-links">
-              ${docLinkHtml(c.documents && c.documents.invoice, 'Invoice')}
-              ${docLinkHtml(c.documents && c.documents.deathCert, 'Death certificate')}
-              ${docLinkHtml(c.documents && c.documents.burialPermit, 'Burial permit')}
-            </div>
-            ${!isCharged ? (
-              c.documentsApproved
-                ? `<span class="case-docs-approved">&#10003; Documents approved</span>`
-                : `<button type="button" class="case-mini-btn js-approve-docs" data-case-id="${esc(c.id)}" ${hasDocs ? '' : 'disabled title="No documents uploaded yet"'}>Approve documents</button>`
-            ) : ''}
-          </div>`;
-
-        // What admin actually needs to see for a death report: who reported
-        // it and where, so they can verify and follow up directly \u2014 this
-        // info was being collected on the report-death form but never
-        // reaching the admin dashboard at all until now.
-        const hasReporterInfo = c.reporterName || c.hospital;
-        const reporterHtml = hasReporterInfo ? `
-          <div class="case-docs">
-            <div class="case-docs-title">Death report details</div>
-            ${c.hospital ? `<div>Hospital: ${esc(c.hospital)}${c.hospitalAddress ? ' &mdash; ' + esc(c.hospitalAddress) : ''}</div>` : ''}
-            ${c.reporterName ? `<div>Reported by: ${esc(c.reporterName)}${c.reporterRelationship ? ' (' + esc(c.reporterRelationship) + ')' : ''}</div>` : ''}
-            ${c.reporterPhone ? `<div>Phone: ${esc(c.reporterPhone)}</div>` : ''}
-            ${c.reporterAddress ? `<div>Address: ${esc(c.reporterAddress)}</div>` : ''}
-          </div>` : '';
-
-        const chargeBtnHtml = !isCharged
-          ? `<button type="button" class="case-charge-btn js-charge-case" data-case-id="${esc(c.id)}" ${canCharge ? '' : 'disabled title="Requires an invoice amount, approved documents, and no unresolved duplicate or waiting-period flag"'}>Charge this case</button>`
-          : '';
-
-        // Funeral home payout \u2014 only meaningful once a case is actually
-        // charged, and only real when connected to the backend (there's no
-        // simulated equivalent since this always involves a real transfer).
-        let payoutHtml = '';
-        if (isCharged && window.UUFFUNDS_BACKEND_CONNECTED) {
-          if (c.funeralHomePayoutStatus === 'paid_out') {
-            payoutHtml = `<div class="case-charge-log">&#10003; Paid out to ${esc(c.funeralHome || 'the funeral home')}.</div>`;
-          } else if (c.funeralHomeStripeAccountId) {
-            payoutHtml = `<button type="button" class="case-mini-btn js-payout-case" data-case-id="${esc(c.id)}">Pay out to funeral home</button>`;
-          } else if (c.funeralHomeEmail) {
-            payoutHtml = `<button type="button" class="case-mini-btn js-connect-funeral-home" data-case-id="${esc(c.id)}">Connect funeral home for payout</button>`;
-          } else {
-            payoutHtml = `<div class="case-charge-log">No funeral home contact email on file \u2014 can't set up payout.</div>`;
-          }
-        }
-
-        const logHtml = (c.chargeLog && c.chargeLog.length)
-          ? c.chargeLog.map(log => {
-              const notes = [];
-              if (log.donationOffset) notes.push(`$${log.donationOffset.toFixed(2)} covered by donations first`);
-              if (log.declinedCount) notes.push(`${log.declinedCount} declined card${log.declinedCount > 1 ? 's' : ''} covered by active contributors \u2014 no shortfall to the funeral home`);
-              const noteText = notes.length ? ` ${notes.join('; ')}.` : '';
-              const summary = log.contributorCount > 0
-                ? `$${log.share.toFixed(2)} each across ${log.contributorCount} contributors`
-                : `fully covered by donations, no contributors charged`;
-              return `<div class="case-charge-log">Charged $${log.amount.toFixed(2)} total on ${formatCaseDate(log.date)} &mdash; ${summary}.${noteText}</div>`;
-            }).join('')
-          : '';
-
-        return `
-          <div class="case-card">
-            <div class="case-card-head">
-              <div>
-                <div class="case-card-id">${esc(c.id)}</div>
-                <div class="case-card-deceased">${c.deceased ? esc(c.deceased) : '(name pending)'}</div>
-                <div class="case-card-meta">${esc(c.source)}${c.funeralHome ? ' &middot; ' + esc(c.funeralHome) : ''} &middot; reported ${formatCaseDate(c.dateReported)}${c.invoiceAmount ? ' &middot; invoice $' + c.invoiceAmount.toFixed(2) : ''}</div>
-              </div>
-              <span class="case-status-pill ${pillClass}">${esc(c.status)}</span>
-            </div>
-            ${duplicateHtml}
-            ${waitingPeriodHtml}
-            ${reporterHtml}
-            ${docsHtml}
-            ${chargeBtnHtml}
-            ${payoutHtml}
-            ${logHtml}
-          </div>
-        `;
-      }).join('');
-
-      casesPanel.innerHTML = `
-        <div class="cases-panel-inner">
-          <p class="cases-panel-title">Funeral cases</p>
-          ${cardsHtml}
-        </div>
-      `;
-    }
-    renderCases();
-
-    casesPanel.addEventListener('click', async (e) => {
-      const viewDocBtn = e.target.closest('.js-view-document');
-      if (viewDocBtn) {
-        try {
-          const res = await fetch(`${window.UUFFUNDS_CONFIG.API_BASE_URL}/api/admin/documents/${viewDocBtn.dataset.docId}`, {
-            headers: { Authorization: `Bearer ${window.UUFFUNDS_ADMIN_TOKEN}` },
-          });
-          if (!res.ok) throw new Error('Could not load this document.');
-          const blob = await res.blob();
-          const blobUrl = URL.createObjectURL(blob);
-          window.open(blobUrl, '_blank', 'noopener');
-          // Revoke after a delay rather than immediately, so the new tab
-          // has time to actually load the blob before its URL is freed.
-          setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-        } catch (err) {
-          alert(err.message || 'Could not load this document.');
-        }
-        return;
-      }
-      const approveBtn = e.target.closest('.js-approve-docs');
-      if (approveBtn) {
-        if (window.UUFFUNDS_BACKEND_CONNECTED) {
-          try {
-            await window.uuffundsApi(`/api/admin/cases/${approveBtn.dataset.caseId}/approve-documents`, {
-              method: 'POST', token: window.UUFFUNDS_ADMIN_TOKEN,
-            });
-          } catch (err) { /* re-render will show current real state either way */ }
-          renderCases();
-          if (typeof renderAuditLog === 'function') renderAuditLog();
-          return;
-        }
-        const theCase = window.uuffundsFindCase(approveBtn.dataset.caseId);
-        if (theCase) {
-          theCase.documentsApproved = true;
-          window.uuffundsLogAdminAction(currentAdmin ? currentAdmin.name : 'Unknown admin', `Approved documents for case ${theCase.id}`);
-          if (typeof renderAuditLog === 'function') renderAuditLog();
-        }
-        renderCases();
-        return;
-      }
-      const dismissBtn = e.target.closest('.js-dismiss-duplicate');
-      if (dismissBtn) {
-        if (window.UUFFUNDS_BACKEND_CONNECTED) {
-          try {
-            await window.uuffundsApi(`/api/admin/cases/${dismissBtn.dataset.caseId}/dismiss-duplicate`, {
-              method: 'POST', token: window.UUFFUNDS_ADMIN_TOKEN,
-            });
-          } catch (err) { /* re-render will show current real state either way */ }
-          renderCases();
-          if (typeof renderAuditLog === 'function') renderAuditLog();
-          return;
-        }
-        const theCase = window.uuffundsFindCase(dismissBtn.dataset.caseId);
-        if (theCase) {
-          theCase.duplicateDismissed = true;
-          window.uuffundsLogAdminAction(currentAdmin ? currentAdmin.name : 'Unknown admin', `Dismissed duplicate flag on case ${theCase.id}`);
-          if (typeof renderAuditLog === 'function') renderAuditLog();
-        }
-        renderCases();
-        return;
-      }
-      const dismissWaitingBtn = e.target.closest('.js-dismiss-waiting-period');
-      if (dismissWaitingBtn) {
-        if (window.UUFFUNDS_BACKEND_CONNECTED) {
-          try {
-            await window.uuffundsApi(`/api/admin/cases/${dismissWaitingBtn.dataset.caseId}/dismiss-waiting-period`, {
-              method: 'POST', token: window.UUFFUNDS_ADMIN_TOKEN,
-            });
-          } catch (err) { /* re-render will show current real state either way */ }
-          renderCases();
-          if (typeof renderAuditLog === 'function') renderAuditLog();
-          return;
-        }
-        const theCase = window.uuffundsFindCase(dismissWaitingBtn.dataset.caseId);
-        if (theCase) {
-          theCase.waitingPeriodDismissed = true;
-          window.uuffundsLogAdminAction(currentAdmin ? currentAdmin.name : 'Unknown admin', `Approved case ${theCase.id} despite reporter's 30-day waiting period`);
-          if (typeof renderAuditLog === 'function') renderAuditLog();
-        }
-        renderCases();
-        return;
-      }
-      const connectBtn = e.target.closest('.js-connect-funeral-home');
-      if (connectBtn) {
-        try {
-          const result = await window.uuffundsApi(`/api/admin/cases/${connectBtn.dataset.caseId}/connect-funeral-home`, {
-            method: 'POST', token: window.UUFFUNDS_ADMIN_TOKEN,
-          });
-          window.open(result.onboardingUrl, '_blank', 'noopener');
-        } catch (err) {
-          alert(err.message || 'Could not start onboarding.');
-        }
-        renderCases();
-        if (typeof renderAuditLog === 'function') renderAuditLog();
-        return;
-      }
-      const payoutBtn = e.target.closest('.js-payout-case');
-      if (payoutBtn) {
-        try {
-          await window.uuffundsApi(`/api/admin/cases/${payoutBtn.dataset.caseId}/payout`, {
-            method: 'POST', token: window.UUFFUNDS_ADMIN_TOKEN,
-          });
-        } catch (err) {
-          alert(err.message || 'Payout failed.');
-        }
-        renderCases();
-        if (typeof renderAuditLog === 'function') renderAuditLog();
-        return;
-      }
-      const btn = e.target.closest('.js-charge-case');
-      if (!btn || btn.disabled) return;
-      const theCase = window.uuffundsFindCase(btn.dataset.caseId);
-      if (!theCase || !theCase.invoiceAmount) return;
-
-      selectedCaseId = theCase.id;
-      chargeAmountInput.value = theCase.invoiceAmount;
-      chargeResult.textContent = `Amount filled in from case ${theCase.id}. Click "Charge all contributors" below to complete it.`;
-      chargeAmountInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      chargeAmountInput.focus();
-    });
-
-    // Payment-failure reminder schedule: every 8 hours, up to 32 hours (4 checkpoints)
-    const REMINDER_HOURS = [8, 16, 24, 32];
-    const reminderPanel = document.getElementById('admin-reminder-panel');
-    const sentReminders = {}; // { rowIndex: Set of hours already sent }
-
-    function renderReminders() {
-      const declinedRows = contributorRows.filter(r => r.dataset.status === 'pending');
-      if (declinedRows.length === 0) {
-        reminderPanel.innerHTML = '';
-        return;
-      }
-
-      const contributorsHtml = declinedRows.map((row, idx) => {
-        const cells = row.querySelectorAll('td');
-        const name = cells[0].textContent;
-        const email = cells[1].textContent;
-        const phone = cells[2].textContent;
-        const contributorId = row.dataset.contributorId || '';
-        const rowKey = name; // simple key for this demo
-        const sent = sentReminders[rowKey] || new Set();
-        const esc = window.uuffundsEscapeHtml;
-
-        const chips = REMINDER_HOURS.map(h => {
-          const isSent = sent.has(h);
-          return `<button type="button" class="reminder-chip${isSent ? ' sent' : ''}" data-row-key="${esc(name)}" data-hours="${h}" data-email="${esc(email)}" data-phone="${esc(phone)}" data-name="${esc(name)}" data-contributor-id="${esc(contributorId)}" ${isSent ? 'disabled' : ''}>${isSent ? '\u2713 ' : ''}${h}h</button>`;
-        }).join('');
-
-        return `
-          <div class="reminder-contributor">
-            <div class="reminder-contributor-name">${esc(name)} <span class="reminder-contributor-meta">${esc(email)} &middot; ${esc(phone)}</span></div>
-            <div class="reminder-checkpoints">${chips}</div>
-          </div>
-        `;
-      }).join('');
-
-      reminderPanel.innerHTML = `
-        <div class="reminder-panel-inner">
-          <p class="reminder-panel-title">Payment reminder schedule</p>
-          <p class="reminder-panel-note">Contributors with a declined card are reminded by text and email every 8 hours, up to 32 hours. In production these would fire automatically from a backend job; here, click a checkpoint to send that reminder now (email opens for real, text is simulated).</p>
-          ${contributorsHtml}
-          <p class="reminder-log" id="admin-reminder-log"></p>
-        </div>
-      `;
-    }
-    renderReminders();
-
-    reminderPanel.addEventListener('click', async (e) => {
-      const chip = e.target.closest('.reminder-chip');
-      if (!chip || chip.disabled) return;
-
-      const name = chip.dataset.name;
-      const email = chip.dataset.email;
-      const phone = chip.dataset.phone;
-      const hours = chip.dataset.hours;
-      const rowKey = chip.dataset.rowKey;
-      const contributorId = chip.dataset.contributorId;
-
-      if (window.UUFFUNDS_BACKEND_CONNECTED) {
-        if (!contributorId) {
-          alert('Could not find this contributor\'s real record.');
-          return;
-        }
-        try {
-          await window.uuffundsApi(`/api/admin/contributors/${contributorId}/send-reminder`, {
-            method: 'POST', token: window.UUFFUNDS_ADMIN_TOKEN, body: { hoursCheckpoint: parseInt(hours, 10) },
-          });
-          chip.disabled = true;
-          chip.classList.add('sent');
-          chip.textContent = `\u2713 ${hours}h`;
-          if (typeof renderAuditLog === 'function') renderAuditLog();
-        } catch (err) {
-          alert(err.message || 'Could not send that reminder.');
-        }
-        return;
-      }
-
-      const subject = `UUFFUNDS: payment reminder (${hours}h)`;
-      const body = `Hi ${name},\n\nYour last equal-share contribution charge didn't go through. Please update your payment method on file so your share can be processed.\n\n(This is the ${hours}-hour reminder in our 8/16/24/32-hour schedule.)\n\nThank you,\nUUFFUNDS`;
-      const mailtoLink = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      window.location.href = mailtoLink;
-
-      if (!sentReminders[rowKey]) sentReminders[rowKey] = new Set();
-      sentReminders[rowKey].add(parseInt(hours, 10));
-
-      renderReminders();
-
-      const log = document.getElementById('admin-reminder-log');
-      if (log) {
-        log.textContent = `${hours}h reminder sent (simulated text) and emailed to ${name} at ${phone}.`;
-      }
-    });
-
-    // Search / filter contributors by name, email, phone, or date of birth
-    const searchTagInput = document.getElementById('admin-search-tag');
-    const searchDobInput = document.getElementById('admin-search-dob');
-    const searchClearBtn = document.getElementById('admin-search-clear');
-    const searchCount = document.getElementById('admin-search-count');
-
-    function applyContributorFilter() {
-      const tagQuery = searchTagInput.value.trim().toLowerCase();
-      const dobQuery = searchDobInput.value;
-      let visibleCount = 0;
-
-      contributorRows.forEach(row => {
-        const rowText = row.textContent.toLowerCase();
-        const matchesTag = !tagQuery || rowText.includes(tagQuery);
-        const matchesDob = !dobQuery || row.dataset.dob === dobQuery;
-        const visible = matchesTag && matchesDob;
-        row.style.display = visible ? '' : 'none';
-        if (visible) visibleCount++;
-      });
-
-      if (!tagQuery && !dobQuery) {
-        searchCount.textContent = '';
-      } else {
-        searchCount.textContent = `Showing ${visibleCount} of ${contributorRows.length} contributors`;
-      }
-    }
-
-    searchTagInput.addEventListener('input', applyContributorFilter);
-    searchDobInput.addEventListener('input', applyContributorFilter);
-    searchClearBtn.addEventListener('click', () => {
-      searchTagInput.value = '';
-      searchDobInput.value = '';
-      applyContributorFilter();
-    });
-
-    // Withdraw / activate a contributor
-    document.getElementById('admin-contributor-rows').addEventListener('click', async (e) => {
-      const btn = e.target.closest('.js-toggle-status');
-      if (!btn) return;
-      const row = btn.closest('tr');
-      const name = row.querySelector('td').textContent;
-      const statusCell = row.querySelector('.status-pill');
-      const isWithdrawn = row.dataset.status === 'withdrawn';
-      const newStatus = isWithdrawn ? 'Active' : 'Withdrawn';
-
-      if (window.UUFFUNDS_BACKEND_CONNECTED) {
-        const contributorId = row.dataset.contributorId;
-        try {
-          await window.uuffundsApi(`/api/admin/contributors/${contributorId}/status`, {
-            method: 'PATCH', token: window.UUFFUNDS_ADMIN_TOKEN,
-            body: { status: isWithdrawn ? 'active' : 'withdrawn' },
-          });
-          await renderContributorRoster();
-          if (typeof renderAuditLog === 'function') renderAuditLog();
-        } catch (err) {
-          alert(err.message || 'Could not update this contributor\'s status.');
-        }
-        return;
-      }
-
-      // Keep the contributor's own account record in sync, so their "My
-      // Account" view reflects the same status the admin just set here.
-      const normalizedName = name.trim().toLowerCase();
-      Object.values(window.UUFFUNDS_ACCOUNTS || {}).forEach(acct => {
-        if (`${acct.firstName} ${acct.lastName}`.trim().toLowerCase() === normalizedName) {
-          acct.status = newStatus;
-        }
-      });
-
-      if (isWithdrawn) {
-        row.dataset.status = 'active';
-        statusCell.className = 'status-pill active';
-        statusCell.textContent = 'Active';
-        btn.textContent = 'Withdraw';
-        btn.classList.remove('admin-row-action-activate');
-        window.uuffundsLogAdminAction(currentAdmin ? currentAdmin.name : 'Unknown admin', `Activated ${name}`);
-      } else {
-        row.dataset.status = 'withdrawn';
-        statusCell.className = 'status-pill withdrawn';
-        statusCell.textContent = 'Withdrawn';
-        btn.textContent = 'Activate';
-        btn.classList.add('admin-row-action-activate');
-        window.uuffundsLogAdminAction(currentAdmin ? currentAdmin.name : 'Unknown admin', `Withdrew ${name}`);
-      }
-      row.style.transition = 'background 0.3s ease';
-      row.style.background = '#e4e8de';
-      setTimeout(() => { row.style.background = ''; }, 500);
-      renderStats();
-      renderReminders();
-      renderWaitingBadges();
-      if (typeof renderAuditLog === 'function') renderAuditLog();
-    });
-
-    async function updateDonationsLabel() {
-      const label = document.getElementById('admin-use-donations-label');
-      if (!label) return;
-      if (window.UUFFUNDS_BACKEND_CONNECTED) {
-        label.textContent = 'Use available donations to reduce this charge first (loading\u2026)';
-        try {
-          const real = await window.uuffundsApi('/api/admin/donations', { token: window.UUFFUNDS_ADMIN_TOKEN });
-          label.textContent = `Use available donations to reduce this charge first ($${real.availableTotal.toFixed(2)} available)`;
-        } catch (err) { /* leave existing label text if this fails */ }
-        return;
-      }
-      label.textContent = `Use available donations to reduce this charge first ($${window.uuffundsAvailableDonations().toFixed(2)} available)`;
-    }
-    updateDonationsLabel();
-
-    chargeBtn.addEventListener('click', async () => {
-      const amount = parseFloat(chargeAmountInput.value);
-      if (!amount || amount <= 0) {
-        chargeResult.textContent = 'Enter a funeral cost greater than $0 first.';
-        chargeAmountInput.style.borderColor = '#b3554a';
-        return;
-      }
-      chargeAmountInput.style.borderColor = '';
-      const useDonations = document.getElementById('admin-use-donations').checked;
-
-      if (window.UUFFUNDS_BACKEND_CONNECTED) {
-        // The real backend always charges against a specific, real case \u2014
-        // there's no "ad-hoc charge with no linked case" in the real system,
-        // unlike this prototype's free-amount demo convenience. If nothing's
-        // selected via "Charge this case" on a real case card, there's
-        // nothing real to charge yet.
-        if (!selectedCaseId) {
-          chargeResult.textContent = 'Select a specific case to charge (via "Charge this case" on a case card) \u2014 the real backend always charges against a real case, not a free-standing amount.';
-          return;
-        }
-        chargeBtn.disabled = true;
-        chargeBtn.textContent = 'Charging\u2026';
-        try {
-          const job = await window.uuffundsApi(`/api/admin/cases/${selectedCaseId}/charge`, {
-            method: 'POST', token: window.UUFFUNDS_ADMIN_TOKEN, body: { useDonations },
-          });
-          // The charge now runs as a background job rather than inside
-          // this one request, so the response above is just a job id \u2014
-          // poll for progress and the eventual result instead of expecting
-          // it directly.
-          const result = await window.uuffundsPollChargeJob(job.jobId, (processed, total) => {
-            chargeResult.textContent = `Charging\u2026 ${processed} of ${total} contributors processed.`;
-          });
-          chargeResult.textContent = result.fullyCoveredByDonations
-            ? `Done \u2014 the full amount was covered by available donations. No contributors were charged.`
-            : `Done \u2014 ${result.contributorCount} contributors charged $${result.shareAmount.toFixed(2)} each.` +
-              (result.donationOffset > 0 ? ` $${result.donationOffset.toFixed(2)} covered by donations.` : '') +
-              (result.declinedCount > 0 ? ` ${result.declinedCount} contributor(s) could not be charged (no working card) and remain personally responsible for their share.` : '') +
-              (result.recoveredViaBackupCount > 0 ? ` ${result.recoveredViaBackupCount} recovered via backup card.` : '');
-          selectedCaseId = null;
-          document.getElementById('admin-use-donations').checked = false;
-        } catch (err) {
-          chargeResult.textContent = err.message || 'Charge failed. Please try again.';
-        } finally {
-          chargeBtn.disabled = false;
-          chargeBtn.textContent = 'Charge all contributors';
-        }
-        return;
-      }
-
-      // --- Simulated fallback (no real backend configured yet) ---
-      const donationOffset = useDonations ? Math.min(window.uuffundsAvailableDonations(), amount) : 0;
-      const remainingAmount = amount - donationOffset;
-
-      // The 30-day waiting period affects whether a NEW contributor's own
-      // funeral would be covered (unless accidental) \u2014 it does not exempt
-      // them from paying their equal share toward other funerals. They pay
-      // in from day one, same as everyone else.
-      const activeRows = contributorRows.filter(r => r.dataset.status === 'active');
-
-      function findAccountForRow(row) {
-        const name = row.querySelector('td').textContent.trim().toLowerCase();
-        return Object.values(window.UUFFUNDS_ACCOUNTS || {}).find(a =>
-          `${a.firstName} ${a.lastName}`.trim().toLowerCase() === name
-        );
-      }
-
-      const allDeclined = contributorRows.filter(r => r.dataset.status === 'pending');
-      const recoveredRows = [];
-      const declinedRows = [];
-      allDeclined.forEach(row => {
-        const account = findAccountForRow(row);
-        if (account && account.backupCards && account.backupCards.length > 0) {
-          recoveredRows.push(row);
-        } else {
-          declinedRows.push(row);
-        }
-      });
-      const chargeableRows = activeRows.concat(recoveredRows);
-
-      // Fully covered by donations \u2014 no contributor charge needed at all.
-      if (remainingAmount <= 0) {
-        window.uuffundsUseDonations(donationOffset);
-        let caseNote = '';
-        if (selectedCaseId) {
-          const theCase = window.uuffundsFindCase(selectedCaseId);
-          if (theCase) {
-            theCase.status = 'Charged';
-            theCase.chargeLog.push({
-              date: new Date(), amount, share: 0, contributorCount: 0,
-              declinedCount: 0, donationOffset,
-            });
-            caseNote = ` Linked to case ${theCase.id}.`;
-          }
-          selectedCaseId = null;
-          renderCases();
-        }
-        window.uuffundsLogAdminAction(
-          currentAdmin ? currentAdmin.name : 'Unknown admin',
-          `Covered $${amount.toFixed(2)} funeral cost entirely from donations \u2014 no contributors charged${caseNote}`
-        );
-        if (typeof renderAuditLog === 'function') renderAuditLog();
-        if (typeof renderDonations === 'function') renderDonations();
-        updateDonationsLabel();
-        renderStats();
-        document.getElementById('admin-use-donations').checked = false;
-        chargeResult.textContent = `Done \u2014 the full $${amount.toFixed(2)} was covered by available donations. No contributors were charged.${caseNote}`;
-        return;
-      }
-
-      if (chargeableRows.length === 0) {
-        chargeResult.textContent = 'No active contributors with a working card to charge.';
-        return;
-      }
-
-      const share = remainingAmount / chargeableRows.length;
-      chargeBtn.disabled = true;
-      chargeBtn.textContent = 'Charging\u2026';
-      const recoveredNote = recoveredRows.length
-        ? ` ${recoveredRows.length} contributor${recoveredRows.length > 1 ? 's were' : ' was'} successfully charged on a backup card after their primary was declined.`
-        : '';
-      const declinedNote = declinedRows.length
-        ? ` ${declinedRows.length} contributor${declinedRows.length > 1 ? 's have' : ' has'} a declined card with no backup on file and will be skipped this round \u2014 their share is spread across chargeable contributors.`
-        : '';
-      const donationNote = donationOffset > 0
-        ? ` $${donationOffset.toFixed(2)} of the $${amount.toFixed(2)} total is covered by donations first.`
-        : '';
-      chargeResult.textContent = `Charging ${chargeableRows.length} contributors $${share.toFixed(2)} each (simulated)\u2026${donationNote}${recoveredNote}${declinedNote}`;
-
-      chargeableRows.forEach((row, i) => {
-        setTimeout(() => {
-          row.style.transition = 'background 0.3s ease';
-          row.style.background = '#dce5da';
-          setTimeout(() => { row.style.background = ''; }, 500);
-        }, Math.min(i * 120, 1200));
-      });
-      declinedRows.forEach((row) => {
-        row.style.transition = 'background 0.3s ease';
-        row.style.background = '#f3ded3';
-        setTimeout(() => { row.style.background = ''; }, 900);
-      });
-
-      setTimeout(() => {
-        if (donationOffset > 0) window.uuffundsUseDonations(donationOffset);
-
-        // Recovered contributors were successfully charged via backup card,
-        // so they're no longer in a payment-failed state going forward.
-        recoveredRows.forEach(row => {
-          row.dataset.status = 'active';
-          const pill = row.querySelector('.status-pill');
-          if (pill) { pill.className = 'status-pill active'; pill.textContent = 'Active'; }
-          const account = findAccountForRow(row);
-          if (account) account.status = 'Active';
-        });
-
-        let caseNote = '';
-        let caseLabel = 'Funeral request';
-        if (selectedCaseId) {
-          const theCase = window.uuffundsFindCase(selectedCaseId);
-          if (theCase) {
-            theCase.status = 'Charged';
-            theCase.chargeLog.push({
-              date: new Date(),
-              amount,
-              share,
-              contributorCount: chargeableRows.length,
-              declinedCount: declinedRows.length,
-              donationOffset,
-              recoveredCount: recoveredRows.length,
-            });
-            caseNote = ` Linked to case ${theCase.id}.`;
-            caseLabel = `Funeral request (case ${theCase.id})`;
-          }
-          selectedCaseId = null;
-          renderCases();
-        }
-
-        const chargeDate = new Date();
-        chargeableRows.forEach(row => {
-          const cells = row.querySelectorAll('td');
-          const name = cells[0].textContent;
-          const isRecovered = recoveredRows.includes(row);
-          window.uuffundsLogContribution(name, {
-            date: chargeDate,
-            description: isRecovered ? `${caseLabel} (via backup card)` : caseLabel,
-            amount: share,
-          });
-        });
-
-        lastChargeBatch = {
-          rows: chargeableRows.map(row => {
-            const cells = row.querySelectorAll('td');
-            return { name: cells[0].textContent, email: cells[1].textContent };
-          }),
-          share,
-          caseLabel,
-          date: chargeDate,
-        };
-        sendReceiptsBtn.hidden = false;
-        sendReceiptsBtn.textContent = `Send receipts to ${chargeableRows.length} contributors`;
-
-        window.uuffundsLogAdminAction(
-          currentAdmin ? currentAdmin.name : 'Unknown admin',
-          `Charged ${chargeableRows.length} contributors $${share.toFixed(2)} each ($${remainingAmount.toFixed(2)} total)${recoveredRows.length ? `, including ${recoveredRows.length} via backup card` : ''}${donationOffset > 0 ? ` after $${donationOffset.toFixed(2)} from donations` : ''}${caseNote}`
-        );
-        if (typeof renderAuditLog === 'function') renderAuditLog();
-        if (typeof renderDonations === 'function') renderDonations();
-        updateDonationsLabel();
-        renderStats();
-        renderReminders();
-        document.getElementById('admin-use-donations').checked = false;
-
-        chargeResult.textContent = `Done \u2014 ${chargeableRows.length} contributors charged $${share.toFixed(2)} each (simulated, no real charge made).${donationOffset > 0 ? ` $${donationOffset.toFixed(2)} of the $${amount.toFixed(2)} total was covered by donations.` : ''}${recoveredNote}${declinedNote}${caseNote}`;
-        chargeBtn.disabled = false;
-        chargeBtn.textContent = 'Charge all contributors';
-      }, Math.min(chargeableRows.length * 120, 1200) + 500);
-    });
-
-    // Admin log in is switched off for now. The real admin panel (Firebase log-in) will replace it.
-  })();
-</script>
 
 <!-- ACCOUNT OVERVIEW MODAL -->
 <div class="modal-overlay" id="account-modal" hidden>
@@ -7486,7 +5764,6 @@ footer .logo span{color:#18c08f}
             <p class="join-note">This is a prototype reset &mdash; without real email, the code is shown on screen instead of sent. A real system would only ever send it to your actual inbox.</p>
           </div>
 
-          <p class="join-note" data-i18n="acct_demo_tip">Demo tip: try amina.r@example.com / demo1234 to see a sample account.</p>
           <div class="modal-actions">
             <span></span>
             <button type="submit" class="btn btn-primary" data-i18n="acct_login_btn">Log in</button>
@@ -11821,5 +10098,60 @@ import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase
   /* Donors are logged in, so the donation is already linked to their account: no name needed */
   #df-donor-name { display: none !important; }
 </style>
+
+<style id="trust-and-bar">
+  /* Phone header: keep the name on one line */
+  @media (max-width: 560px) {
+    header .logo { white-space: nowrap; font-size: 1rem; gap: 5px; }
+    header .logo .site-handle { display: none; }
+  }
+  /* Trust badges */
+  .trust-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .trust-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+    font-size: .82rem; font-weight: 600; color: #e8f0ec; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+  .trust-badge svg { color: #5fe0b6; flex-shrink: 0; }
+  .trust-join { margin-top: 22px; }
+  .js-motion .hero .trust-badges { opacity: 0; transform: translateY(18px); animation: fadeUp .8s cubic-bezier(.2,.7,.2,1) .95s forwards; }
+  /* "Join now" bar along the bottom on phones */
+  .join-bar { display: none; }
+  @media (max-width: 860px) {
+    .join-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 90;
+      padding: 10px 10px 10px 16px; border-radius: 16px; background: rgba(12,18,16,.94); backdrop-filter: blur(12px);
+      border: 1px solid rgba(24,192,143,.3); box-shadow: 0 16px 40px -12px rgba(0,0,0,.7);
+      transform: translateY(140%); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+    .join-bar.show { transform: none; }
+    .join-bar-text { color: #e8f0ec; font-size: .88rem; font-weight: 600; line-height: 1.3; }
+    .join-bar .btn { padding: 11px 18px; white-space: nowrap; flex-shrink: 0; }
+    body.has-join-bar footer { padding-bottom: 96px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .join-bar { transition: none; } .js-motion .hero .trust-badges { animation: none; opacity: 1; transform: none; } }
+</style>
+<script id="join-bar-script">
+(function () {
+  var bar = document.getElementById('join-bar'); if (!bar) return;
+  var hero = document.querySelector('.hero'), joinBox = document.getElementById('join');
+  document.body.classList.add('has-join-bar');
+  var loggedIn = false, heroGone = false, joinInView = false;
+  function update() {
+    var show = heroGone && !joinInView && !loggedIn;
+    bar.classList.toggle('show', show);
+    bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+    var link = bar.querySelector('a'); if (link) link.tabIndex = show ? 0 : -1;
+  }
+  if ('IntersectionObserver' in window) {
+    if (hero) new IntersectionObserver(function (es) { heroGone = !es[0].isIntersecting; update(); }).observe(hero);
+    if (joinBox) new IntersectionObserver(function (es) { joinInView = es[0].isIntersecting; update(); }, { threshold: .3 }).observe(joinBox);
+  }
+  // Members who are logged in don't need a Join button
+  var tries = 0, t = setInterval(function () {
+    var fb = window.UUFFUNDS_FIREBASE;
+    if (fb && fb.auth) {
+      clearInterval(t);
+      if (typeof fb.auth.onAuthStateChanged === 'function') fb.auth.onAuthStateChanged(function (u) { loggedIn = !!u; update(); });
+      else { loggedIn = !!fb.auth.currentUser; update(); }
+    } else if (++tries > 40) clearInterval(t);
+  }, 250);
+})();
+</script>
 </body>
 </html>
