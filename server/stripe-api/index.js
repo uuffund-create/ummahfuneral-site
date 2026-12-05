@@ -1655,6 +1655,36 @@ async function adminOwed(mode, req) {
   return { emailReady: emailReady(), owed, paid };
 }
 
+// Every donation that went through (on its own from My Account, or when joining), newest first, for the admin page.
+async function adminDonations(mode, req) {
+  await requireAdmin(req);
+  const found = [];
+  for (const type of ['donation', 'joining_donation']) {
+    found.push(...await searchIntents(mode, `metadata["type"]:"${type}" AND status:"succeeded"`, ['data.customer', 'data.latest_charge']));
+  }
+  const donations = found.map((pi) => {
+    const m = metaOf(pi);
+    const c = pi.customer && typeof pi.customer === 'object' && !pi.customer.deleted ? pi.customer : null;
+    const charge = pi.latest_charge && typeof pi.latest_charge === 'object' ? pi.latest_charge : null;
+    const refunded = charge ? cents(charge.amount_refunded) : 0;
+    return {
+      id: pi.id,
+      created: pi.created,
+      amountCents: pi.amount_received || pi.amount,
+      refundedCents: refunded,
+      kind: m.type === 'joining_donation' ? 'joining' : 'donation',
+      destination: m.destination || 'funeral',
+      anonymous: m.anonymous === 'yes',
+      donorName: m.donorName && m.donorName !== 'Anonymous' ? m.donorName : '',
+      accountName: c ? (c.name || '') : '',
+      email: (c && c.email) || m.receiptTo || pi.receipt_email || '',
+      uid: m.firebaseUID || (c && c.metadata && c.metadata.firebaseUID) || ''
+    };
+  });
+  donations.sort((a, b) => b.created - a.created);
+  return { donations, totalCents: sum(donations.map((d) => d.amountCents - d.refundedCents)) };
+}
+
 // ---- My Account: changing their details and family members ---------------
 
 const CONFLICT = 'Your account was changed somewhere else in the meantime. Please look it over and save again.';
@@ -2002,6 +2032,7 @@ const ROUTES = {
   'GET /admin/cards': adminCards,
   'POST /admin/charge-shares': chargeShares,
   'GET /admin/owed': adminOwed,
+  'GET /admin/donations': adminDonations,
   'POST /admin/test-email': adminTestEmail,
   'POST /admin/run-reminders': adminRunReminders,
   'POST /tasks/reminders': scheduledReminders,
