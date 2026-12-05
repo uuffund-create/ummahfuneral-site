@@ -9613,6 +9613,9 @@ import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase
   .js-motion .reveal { opacity:0; transform:translateY(36px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1);
     transition-delay: var(--d, 0s); }
   .js-motion .reveal.in { opacity:1; transform:none; }
+  /* Scrolling back up: sections wait just above the screen and slide down into place */
+  .js-motion .reveal.from-top { transform:translateY(-36px); transition-delay:0s; }
+  .js-motion .reveal.from-top.in { transform:none; }
 
   /* The bars on the example card fill in one by one */
   .js-motion .hc-bar i { transform:scaleX(0); transform-origin:left; animation: barIn .4s ease forwards; }
@@ -9687,9 +9690,20 @@ import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase
     });
   });
   if (reduce || !('IntersectionObserver' in window)) { items.forEach(function (el) { el.classList.add('in'); }); return; }
+  // Works both ways: sections slide in going down, slide out once off screen,
+  // and slide back in (from the top) when scrolling up.
+  window.UUFFUNDS_REVEAL = function (e) {
+    var el = e.target;
+    if (e.isIntersecting && e.intersectionRatio >= 0.1) {
+      el.classList.add('in');
+    } else if (!e.isIntersecting) {
+      el.classList.remove('in');
+      el.classList.toggle('from-top', e.boundingClientRect.top < 0);
+    }
+  };
   var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    entries.forEach(window.UUFFUNDS_REVEAL);
+  }, { threshold: [0, 0.12] });
   items.forEach(function (el) { io.observe(el); });
 })();
 </script>
@@ -9880,7 +9894,7 @@ import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase
   var sec = document.querySelector('#calc .calc-card');
   if (sec && 'IntersectionObserver' in window && document.documentElement.classList.contains('js-motion')) {
     sec.classList.add('reveal');
-    new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); o.unobserve(e.target); } }); }, { threshold: .15 }).observe(sec);
+    new IntersectionObserver(function (es) { es.forEach(window.UUFFUNDS_REVEAL || function (e) { if (e.isIntersecting) e.target.classList.add('in'); }); }, { threshold: [0, .12] }).observe(sec);
   }
 })();
 </script>
