@@ -209,6 +209,47 @@
     tbody { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
+<style id="admin-accordion">
+  tr.acc-head { cursor: pointer; }
+  tr.acc-head td { padding: 14px 12px; }
+  tr.acc-head:hover td { background: rgba(24,192,143,.06) !important; }
+  tr.acc-head.open td { background: rgba(24,192,143,.08); border-bottom-color: transparent; }
+  .acc-toggle { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; cursor: pointer;
+    font: 700 15px 'Plus Jakarta Sans', sans-serif; color: #fff; text-align: left; }
+  .acc-chev { flex-shrink: 0; color: #5fe0b6; transform: rotate(-90deg); transition: transform .25s ease; }
+  tr.acc-head.open .acc-chev { transform: rotate(0deg); }
+  .acc-toggle:focus-visible { outline: 2px solid #18c08f; outline-offset: 4px; border-radius: 4px; }
+  td.acc-people { color: #a9bcb3; width: 90px; }
+  tr.acc-body td { padding: 4px 16px 20px 40px; background: rgba(24,192,143,.04); }
+  tr.acc-body:not([hidden]) td { animation: accIn .3s ease; }
+  @keyframes accIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .acc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 24px; }
+  .acc-label { font-size: 12px; font-weight: 600; color: #a9bcb3; margin-bottom: 3px; }
+  .acc-value { font-size: 14px; color: #e8f0ec; overflow-wrap: anywhere; }
+  .acc-item.acc-actions { grid-column: 1 / -1; }
+  .acc-item.acc-actions .acc-value { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .acc-item.acc-actions .btn, .acc-item.acc-actions .trash-btn { margin: 0; }
+  .acc-all { margin-left: 10px; border: 1px solid rgba(24,192,143,.4); background: transparent; color: #5fe0b6; border-radius: 8px;
+    font: 600 11px 'Plus Jakarta Sans', sans-serif; padding: 3px 9px; cursor: pointer; text-transform: none; letter-spacing: 0; }
+  .acc-all:hover { background: #0f7a58; color: #fff; }
+  @media (max-width: 1100px) {
+    tbody { grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important; }
+    tr.acc-head { border-radius: 14px 14px 14px 14px; margin-top: 10px; }
+    tr.acc-head.open { border-radius: 14px 14px 0 0; }
+    tr.acc-body { margin-top: -1px; border-radius: 0 0 14px 14px; border-top: 0 !important; }
+    tr.acc-body td { padding: 10px 0 14px; display: block; text-align: left; }
+    tr.acc-body td::before { content: none !important; }
+    .acc-grid { grid-template-columns: 1fr 1fr; }
+    thead { display: table-header-group !important; }
+    thead tr { display: none; }
+    tr.acc-head { display: flex !important; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px !important; }
+    tr.acc-head td { display: block !important; padding: 0 !important; border: 0 !important; background: none !important; text-align: left; }
+    tr.acc-head td::before { content: none !important; }
+    tr.acc-head td.acc-people { display: none !important; }
+    tr.acc-body { padding: 0 16px !important; }
+  }
+  @media (max-width: 560px) { .acc-grid { grid-template-columns: 1fr; } }
+</style>
 <style id="admin-delete">
   .trash-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 3px 0 3px 6px; vertical-align: middle;
     border-radius: 9px; border: 1px solid rgba(255,143,128,.45); background: transparent; color: #ff8f80; cursor: pointer; transition: background .2s, color .2s, transform .2s; }
@@ -441,7 +482,7 @@
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Name</th><th>People</th><th>Email</th><th>Phone</th><th>Date of birth</th><th>Joined</th><th>Status</th><th>Card</th><th><span class="sr">Actions</span></th></tr>
+          <tr><th>Name <button type="button" class="acc-all" id="acc-all">Open all</button></th><th>People</th><th>Status</th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
@@ -1564,6 +1605,81 @@ function rowFor(c) {
   return tr;
 }
 
+// Each contributor is one short line (name, people, status). Clicking it opens their details.
+const openRows = new Set();
+function accordionRows(c) {
+  const full = rowFor(c);
+  const isOpen = openRows.has(c.id);
+  const head = document.createElement('tr');
+  head.className = 'acc-head' + (isOpen ? ' open' : '');
+  const nameTd = document.createElement('td');
+  nameTd.dataset.label = 'Name';
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'acc-toggle';
+  toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  toggle.innerHTML = '<svg class="acc-chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8.6 9.3 12 12.7l3.4-3.4 1.4 1.4L12 15.5l-4.8-4.8z"/></svg>';
+  const nm = document.createElement('span');
+  nm.textContent = fullName(c);
+  toggle.appendChild(nm);
+  nameTd.appendChild(toggle);
+  const peopleTd = document.createElement('td');
+  peopleTd.dataset.label = 'People';
+  peopleTd.className = 'acc-people';
+  peopleTd.textContent = String(peopleOf(c));
+  const statusTd = document.createElement('td');
+  statusTd.dataset.label = 'Status';
+  const badge = document.createElement('span');
+  badge.className = 'badge ' + badgeClass(c.status);
+  badge.textContent = c.status || 'Unknown';
+  statusTd.appendChild(badge);
+  head.append(nameTd, peopleTd, statusTd);
+
+  const body = document.createElement('tr');
+  body.className = 'acc-body';
+  body.hidden = !isOpen;
+  const td = document.createElement('td');
+  td.colSpan = 3;
+  const grid = document.createElement('div');
+  grid.className = 'acc-grid';
+  Array.from(full.children).forEach((cell) => {
+    const item = document.createElement('div');
+    const isActions = cell.classList.contains('actions');
+    item.className = 'acc-item' + (isActions ? ' acc-actions' : '') + (cell.className ? ' ' + cell.className : '');
+    if (!isActions) {
+      const label = document.createElement('div');
+      label.className = 'acc-label';
+      label.textContent = cell.dataset.label || '';
+      item.appendChild(label);
+    }
+    const value = document.createElement('div');
+    value.className = 'acc-value';
+    value.append(...Array.from(cell.childNodes));
+    if (!value.textContent.trim() && !value.querySelector('button, a, details')) value.textContent = '—';
+    item.appendChild(value);
+    grid.appendChild(item);
+  });
+  td.appendChild(grid);
+  body.appendChild(td);
+
+  const flip = () => {
+    const nowOpen = body.hidden;
+    body.hidden = !nowOpen;
+    head.classList.toggle('open', nowOpen);
+    toggle.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+    if (nowOpen) openRows.add(c.id); else openRows.delete(c.id);
+  };
+  head.addEventListener('click', (e) => { if (!e.target.closest('a')) flip(); });
+  return [head, body];
+}
+$('acc-all').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const shown = Array.from(document.querySelectorAll('#rows .acc-head'));
+  const allOpen = shown.length && shown.every((h) => h.classList.contains('open'));
+  contributors.forEach((c) => (allOpen ? openRows.delete(c.id) : openRows.add(c.id)));
+  render();
+});
+
 function render() {
   const count = (s) => contributors.filter((c) => c.status === s).length;
   $('n-all').textContent = contributors.length;
@@ -1582,7 +1698,8 @@ function render() {
   });
 
   const tbody = $('rows');
-  tbody.replaceChildren(...list.map(rowFor));
+  tbody.replaceChildren(...list.flatMap(accordionRows));
+  $('acc-all').textContent = list.length && list.every((c) => openRows.has(c.id)) ? 'Close all' : 'Open all';
   const empty = $('empty');
   empty.hidden = list.length > 0;
   empty.textContent = contributors.length ? 'No contributors match your search.' : 'No contributors yet.';
