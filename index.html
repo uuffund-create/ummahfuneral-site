@@ -7506,6 +7506,7 @@ footer .logo span{color:#18c08f}
               <a href="#account-backup-anchor" class="hamburger-menu-item js-account-menu-scroll" data-target="account-backup-anchor">Backup payment methods</a>
               <a href="#account-history-anchor" class="hamburger-menu-item js-account-menu-scroll" data-target="account-history-anchor">Contribution history</a>
               <a href="#" class="hamburger-menu-item" id="account-menu-edit-link" data-i18n="acct_edit_btn">Edit my details</a>
+              <a href="#" class="hamburger-menu-item js-open-donate" data-i18n="btn_make_donation">Make a donation</a>
               <a href="#" class="hamburger-menu-item js-account-menu-manage" id="account-menu-manage-link">Manage my account</a>
               <div class="menu-lang-divider"></div>
               <div class="lang-select-wrap">
@@ -7586,6 +7587,11 @@ footer .logo span{color:#18c08f}
         <p class="account-subheading" id="account-history-anchor" data-i18n="acct_history_h">Contribution history</p>
         <p class="account-running-total" id="account-running-total"></p>
         <div class="account-history" id="account-history-list"></div>
+
+        <div class="account-donate-box">
+          <p class="account-subheading" data-i18n="donate_h2">Give Sadaqah to support the fund</p>
+          <button type="button" class="btn btn-primary js-open-donate" data-i18n="btn_make_donation">Make a donation</button>
+        </div>
 
         <div class="modal-actions">
           <span></span>
@@ -9547,6 +9553,13 @@ email.setAttribute('data-i18n-aria', 'p_receipt_email');
   const ensureCard = () => card || (card = cardBox(box, { mode: 'payment', amount: 2500 }));
   document.querySelectorAll('.js-open-donate').forEach((b) => b.addEventListener('click', () => {
     showError(error, '');
+    const fbUser = window.UUFFUNDS_FIREBASE && window.UUFFUNDS_FIREBASE.auth.currentUser;
+    if (fbUser) {
+      if (!email.value) email.value = fbUser.email || '';
+      if (!nameInput.value && fbUser.displayName) nameInput.value = fbUser.displayName;
+    }
+    const acctMenu = document.getElementById('account-menu');
+    if (acctMenu) acctMenu.hidden = true;
     if (card) card.element.clear(); // never show the last donor's card
     setTimeout(ensureCard, 0);
   }));
@@ -9597,7 +9610,8 @@ $('donate-done-text').textContent = `${text} ${tr('p_receipt_on_way')}`;
       const anonymous = $('df-donation-anonymous').checked;
       const name = nameInput.value.trim();
       const { clientSecret } = await api('/donate', {
-        body: { amount: c / 100, destination, anonymous, name, email: email.value.trim() }
+        body: { amount: c / 100, destination, anonymous, name, email: email.value.trim() },
+        auth: true // donating is for logged-in contributors only
       });
       const billing = { email: email.value.trim() };
       if (name && !anonymous) billing.name = name;
@@ -9609,6 +9623,7 @@ $('donate-done-text').textContent = `${text} ${tr('p_receipt_on_way')}`;
       if (result.error) throw new Error(result.error.message);
       const status = result.paymentIntent && result.paymentIntent.status;
       if (status !== 'succeeded' && status !== 'processing') throw new Error(tr('p_not_through'));
+      api('/donate/done', { body: { intentId: result.paymentIntent.id }, auth: true }).catch(() => {}); // sends the receipt
       thanks(c / 100, destination);
     } catch (err) {
       showError(error, err.message || tr('p_not_through'));
@@ -11798,6 +11813,14 @@ import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase
     .modal-overlay, .modal, .modal-step, .hamburger-menu { animation:none !important; }
     .modal-close:hover { transform:none; }
   }
+</style>
+
+<style id="account-donate">
+  .account-donate-box { margin: 24px 0 6px; padding: 18px 20px 20px; border-radius: 16px;
+    background: linear-gradient(135deg, #effaf5, #e1f5ec); border: 1px solid #cdeee0; }
+  .account-donate-box .account-subheading { margin: 0 0 12px; color: #0f1512; font-size: .95rem; }
+  .account-donate-text { margin: 0 0 14px; font-size: .88rem; color: #3d4a44; }
+  .account-donate-box .btn { margin: 0; }
 </style>
 </body>
 </html>
