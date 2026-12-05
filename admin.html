@@ -209,6 +209,19 @@
     tbody { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
+<style id="admin-tabs">
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 22px; border-radius: 14px; background: #141c19; border: 1px solid rgba(255,255,255,.09); }
+  .tab { border: 0; background: transparent; color: #a9bcb3; font: 700 14px 'Plus Jakarta Sans', sans-serif; padding: 9px 18px; border-radius: 10px; cursor: pointer; transition: background .2s, color .2s; }
+  .tab:hover { color: #fff; }
+  .tab.active { background: linear-gradient(135deg, #16ad7e, #0b8160); color: #fff; box-shadow: 0 6px 18px -8px rgba(24,192,143,.7); }
+  .tab-off { display: none !important; }
+  .tiles.tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .anon { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: rgba(243,205,126,.14); color: #f3cd7e; vertical-align: 1px; }
+  .gave-as { display: block; font-size: 12px; font-weight: 400; color: #a9bcb3; }
+  td.amount { font-weight: 700; color: #5fe0b6; white-space: nowrap; }
+  .refunded { display: block; font-size: 12px; font-weight: 500; color: #ff8f80; }
+  @media (max-width: 760px) { .tiles.tiles-3 { grid-template-columns: 1fr; } }
+</style>
 <style id="dark-admin">
   /* Same dark look as the main site */
   :root {
@@ -348,6 +361,10 @@
   </section>
 
   <section id="view-dashboard" hidden>
+    <div class="tabs" role="tablist" aria-label="Admin sections">
+      <button type="button" class="tab active" data-tab="contributors" role="tab" aria-selected="true">Contributors</button>
+      <button type="button" class="tab" data-tab="donations" role="tab" aria-selected="false">Donations</button>
+    </div>
     <div class="dash-head">
       <h1>Contributors</h1>
       <div class="dash-actions">
@@ -415,6 +432,33 @@
           <tbody id="owed-rows"></tbody>
         </table>
       </div>
+    </section>
+    <section class="tab-off" id="donations-panel">
+      <div class="dash-head">
+        <h1>Donations<span class="share-mode" id="don-mode" hidden>TEST MODE</span></h1>
+        <div class="dash-actions"><button type="button" class="btn ghost small" id="don-refresh-btn">Refresh</button></div>
+      </div>
+      <div class="tiles tiles-3">
+        <div class="tile"><span class="tile-n" id="don-total">$0.00</span><span class="tile-l">Total donated</span></div>
+        <div class="tile"><span class="tile-n" id="don-count">0</span><span class="tile-l">Donations</span></div>
+        <div class="tile"><span class="tile-n" id="don-donors">0</span><span class="tile-l">People who donated</span></div>
+      </div>
+      <div class="toolbar">
+        <input id="don-search" type="search" placeholder="Search by name or email" aria-label="Search donations">
+        <select id="don-filter" aria-label="Show donations">
+          <option value="">All donations</option>
+          <option value="donation">From My Account</option>
+          <option value="joining">When joining</option>
+        </select>
+      </div>
+      <p class="sub" id="don-status">Loading…</p>
+      <div class="table-wrap" id="don-wrap" hidden>
+        <table>
+          <thead><tr><th>Date</th><th>Name</th><th>Account</th><th>Amount</th><th>Goes to</th><th>How</th></tr></thead>
+          <tbody id="don-rows"></tbody>
+        </table>
+      </div>
+      <p class="foot-note">"Anonymous" means the donor asked not to be named publicly. You still see who it was here. Amounts are after any refunds.</p>
     </section>
     <p class="foot-note">Contributors can change their name, date of birth, phone number and family members in My Account (Edit my details). Each change is listed under their name with its date and time; click "changes" to see them. Remove (in the People column) takes a family member off an account and is listed the same way, as done by the fund.</p>
     <p class="foot-note">Contributor details are private. Please don't share screenshots of this page.</p>
@@ -1064,6 +1108,83 @@ function renderOwed(data) {
 }
 
 $('owed-refresh-btn').addEventListener('click', loadOwed);
+
+// ---- Donations tab --------------------------------------------------------
+let donations = [];
+let donationsLoaded = false;
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach((t) => {
+    const on = t.dataset.tab === name;
+    t.classList.toggle('active', on);
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  Array.from($('view-dashboard').children).forEach((el) => {
+    if (el.classList.contains('tabs')) return;
+    if (el.id === 'donations-panel') el.classList.toggle('tab-off', name !== 'donations');
+    else el.classList.toggle('tab-off', name === 'donations');
+  });
+  if (name === 'donations' && !donationsLoaded) loadDonations();
+}
+document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
+
+async function loadDonations() {
+  if (CARD_MODE === 'off' || !auth.currentUser) {
+    $('don-status').textContent = 'Card payments are not switched on, so there are no donations to show.';
+    return;
+  }
+  $('don-mode').hidden = CARD_MODE !== 'test';
+  $('don-refresh-btn').disabled = true;
+  $('don-status').textContent = 'Loading…';
+  try {
+    const data = await payApi('/admin/donations');
+    donations = data.donations || [];
+    donationsLoaded = true;
+    $('don-total').textContent = money(data.totalCents || 0);
+    $('don-count').textContent = String(donations.length);
+    $('don-donors').textContent = String(new Set(donations.map((d) => d.uid || d.email || d.id)).size);
+    renderDonations();
+  } catch (err) {
+    console.error(err);
+    $('don-status').textContent = `Could not load donations: ${err.message}`;
+  } finally {
+    $('don-refresh-btn').disabled = false;
+  }
+}
+
+const GOES_TO = { funeral: 'Funeral fund', platform: 'Platform support', split: 'Both (split)', both: 'Funeral fund and platform' };
+function renderDonations() {
+  const q = $('don-search').value.trim().toLowerCase();
+  const kind = $('don-filter').value;
+  const nameFor = (d) => {
+    const c = d.uid && contributors.find((x) => x.id === d.uid);
+    return (c && fullName(c)) || d.accountName || d.donorName || '(no name)';
+  };
+  const shown = donations.filter((d) => (!kind || d.kind === kind)
+    && (!q || [nameFor(d), d.email, d.donorName].join(' ').toLowerCase().includes(q)));
+  const cell = (label, cls) => { const td = document.createElement('td'); td.dataset.label = label; if (cls) td.className = cls; return td; };
+  const rows = shown.map((d) => {
+    const tr = document.createElement('tr');
+    const date = cell('Date', 'nowrap'); date.textContent = new Date(d.created * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const name = cell('Name', 'name'); name.textContent = nameFor(d);
+    if (d.anonymous) { const a = document.createElement('span'); a.className = 'anon'; a.textContent = 'Anonymous'; name.append(a); }
+    if (d.donorName && d.donorName !== nameFor(d)) { const g = document.createElement('span'); g.className = 'gave-as'; g.textContent = `Gave as "${d.donorName}"`; name.append(g); }
+    const acct = cell('Account'); acct.textContent = d.email || '—';
+    const amt = cell('Amount', 'amount'); amt.textContent = money(d.amountCents - (d.refundedCents || 0));
+    if (d.refundedCents) { const r = document.createElement('span'); r.className = 'refunded'; r.textContent = `${money(d.refundedCents)} refunded`; amt.append(r); }
+    const to = cell('Goes to'); to.textContent = GOES_TO[d.destination] || d.destination;
+    const how = cell('How'); how.textContent = d.kind === 'joining' ? 'When joining' : 'From My Account';
+    tr.append(date, name, acct, amt, to, how);
+    return tr;
+  });
+  $('don-rows').replaceChildren(...rows);
+  $('don-wrap').hidden = rows.length === 0;
+  $('don-status').textContent = donations.length
+    ? (rows.length ? `Showing ${plural(rows.length, 'donation', 'donations')}, newest first.` : 'No donations match your search.')
+    : 'No donations yet.';
+}
+$('don-search').addEventListener('input', renderDonations);
+$('don-filter').addEventListener('change', renderDonations);
+$('don-refresh-btn').addEventListener('click', loadDonations);
 $('owed-test-btn').addEventListener('click', async () => {
   const btn = $('owed-test-btn');
   btn.disabled = true;
