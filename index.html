@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>UUFFUNDS | United Ummah Funeral Funds</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231f4436'/%3E%3Cpath d='M50 18 L58 40 L82 40 L62 54 L70 76 L50 62 L30 76 L38 54 L18 40 L42 40 Z' fill='%23b08d57'/%3E%3C/svg%3E">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0c1210">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UUFFUNDS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="description" content="A community covenant that shares funeral costs equally, so no family carries it alone. Non-profit mutual aid for the Muslim community.">
 <meta property="og:title" content="United Ummah Funeral Funds">
 <meta property="og:description" content="A community covenant that shares funeral costs equally, so no family carries it alone.">
@@ -10181,6 +10188,11 @@ import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase
     } else if (++tries > 40) clearInterval(t);
   }, 250);
 })();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+  }
 </script>
 </body>
 </html>
