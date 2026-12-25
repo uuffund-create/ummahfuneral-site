@@ -482,6 +482,7 @@
       </select>
     </div>
     <p class="msg error" id="dash-error" role="alert" hidden></p>
+    <p class="msg error" id="pay-down" role="alert" hidden></p>
     <div class="table-wrap">
       <table>
         <thead>
@@ -624,6 +625,10 @@ const VIEWS = ['loading', 'login', 'setup', 'forgot', 'verify', 'notadmin', 'das
 let current = 'loading';
 let contributors = [];
 let cards = null; // login id -> { card, joinPaid }, or null when not loaded
+let cardsFresh = false; // false while loading, or when the payments server did not answer (cards is then the last good copy)
+let cardsRun = 0; // the newest loadCards() call; older ones stop
+let cardsAt = null; // when cards last loaded
+let owedFailed = false;
 
 function show(name) {
   current = name;
@@ -679,6 +684,7 @@ onAuthStateChanged(auth, async (user) => {
   clearMsgs();
   if (!user) {
     contributors = [];
+    cards = null; cardsFresh = false; cardsAt = null; cardsRun += 1;
     show(current === 'setup' || current === 'forgot' ? current : 'login');
     return;
   }
@@ -883,25 +889,52 @@ function setCardNote(text) {
   $('card-note').hidden = !text;
 }
 
+// If the payments server does not answer, the last good numbers stay on the page, a
+// warning shows at the top, and it keeps trying by itself (for about half an hour).
+const CARD_RETRY_SECONDS = [2, 5, 10, 20, 30];
+const CARD_MAX_TRIES = 35;
+function setPayDown(text) { setMsg($('pay-down'), text || '', 'error'); }
+
 async function loadCards() {
-  cards = null;
+  const run = ++cardsRun;
+  cardsFresh = false;
   if (CARD_MODE === 'off') {
     setCardNote('Card column: card payments are not switched on yet.');
     return;
   }
   setCardNote(CARD_MODE === 'test' ? 'Card column is showing TEST mode.' : '');
-  try {
-    const token = await auth.currentUser.getIdToken();
-    const res = await fetch(`${PAYMENTS_API}/admin/cards?mode=${CARD_MODE}`, { headers: { Authorization: `Bearer ${token}` } });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Could not load saved cards.');
-    cards = data.cards || {};
-  } catch (err) {
-    console.error(err);
-    cards = {};
-    setCardNote(`Card column: ${err.message || 'could not load saved cards.'}`);
+  for (let tries = 1; ; tries += 1) {
+    let again = true;
+    let reason = '';
+    try {
+      const token = await auth.currentUser.getIdToken();
+      const res = await fetch(`${PAYMENTS_API}/admin/cards?mode=${CARD_MODE}`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json().catch(() => ({}));
+      if (run !== cardsRun) return;
+      if (!res.ok || !data.cards) {
+        again = res.ok || res.status >= 500;
+        throw new Error(data.error || 'Could not load saved cards.');
+      }
+      cards = data.cards;
+      cardsFresh = true;
+      cardsAt = new Date();
+      setPayDown('');
+      render();
+      if (owedFailed) loadOwed();
+      return;
+    } catch (err) {
+      if (run !== cardsRun || !auth.currentUser) return;
+      console.error(err);
+      reason = again ? 'The payments server is not answering.' : err.message;
+    }
+    const last = !again || tries >= CARD_MAX_TRIES;
+    const time = cardsAt ? cardsAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+    setPayDown(`${reason} ${cards ? `The people and cards below are from ${time}.` : 'The number of people on each account can\'t be shown right now (shown as "?").'} Nothing has been deleted. ${last ? 'Press Refresh to try again.' : 'Trying again by itself.'}`);
+    render();
+    if (last) return;
+    await new Promise((done) => setTimeout(done, (CARD_RETRY_SECONDS[tries - 1] || 60) * 1000));
+    if (run !== cardsRun || !auth.currentUser) return;
   }
-  render();
 }
 
 // ---- Charge a funeral share --------------------------------------------
@@ -942,6 +975,8 @@ const RELATIONSHIP_WORDS = {
   spouse: 'Spouse', son: 'Son', daughter: 'Daughter', father: 'Father', mother: 'Mother', brother: 'Brother',
   sister: 'Sister', grandparent: 'Grandparent', grandchild: 'Grandchild', in_law: 'In-law', other: 'Other relative'
 };
+// False until the family counts have loaded, so the page never shows a made-up "1".
+const peopleKnown = () => CARD_MODE === 'off' || !!cards;
 const membersOf = (c) => {
   const list = cards && cards[c.id] && cards[c.id].members;
   return Array.isArray(list) ? list : [];
@@ -1001,7 +1036,7 @@ function previewShare() {
   if (!(totalCents >= 100)) return shareMsg('Please enter the total funeral cost in dollars, for example 6400.');
   if (Number.isNaN(donationCents) || donationCents < 0) return shareMsg('Donations to apply must be a dollar amount, or leave it empty.');
   if (donationCents >= totalCents) return shareMsg('Donations already cover this cost, so nobody needs to be charged.');
-  if (!cards) return shareMsg('Saved cards are still loading. Press Refresh and try again.');
+  if (!cards || !cardsFresh) return shareMsg('The latest cards and family members have not loaded yet, so nobody can be charged. Please wait a moment and try again.');
   const active = contributors.filter((c) => c.status === 'Active');
   const eligible = active.filter((c) => cards[c.id] && cards[c.id].card);
   const noCard = active.filter((c) => !(cards[c.id] && cards[c.id].card));
@@ -1220,8 +1255,10 @@ async function loadOwed() {
   $('owed-refresh-btn').disabled = true;
   try {
     renderOwed(await payApi('/admin/owed'));
+    owedFailed = false;
   } catch (err) {
     console.error(err);
+    owedFailed = true;
     $('owed-status').textContent = `Could not load unpaid shares: ${err.message}`;
   } finally {
     $('owed-refresh-btn').disabled = false;
@@ -1664,10 +1701,10 @@ function accordionRows(c) {
   const n = peopleOf(c);
   const count = document.createElement('span');
   count.className = 'acc-count' + (n > 1 ? ' many' : '');
-  count.title = `${n} ${n === 1 ? 'person' : 'people'} on this account`;
+  count.title = peopleKnown() ? `${n} ${n === 1 ? 'person' : 'people'} on this account` : 'Number of people not loaded yet';
   count.setAttribute('aria-label', count.title);
   count.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>';
-  count.append(String(n));
+  count.append(peopleKnown() ? String(n) : '?');
   toggle.appendChild(count);
   nameTd.appendChild(toggle);
   const statusTd = document.createElement('td');
@@ -1729,7 +1766,7 @@ function render() {
   $('n-active').textContent = count('Active');
   $('n-hold').textContent = count('On hold');
   $('n-withdrawn').textContent = count('Withdrawn');
-  $('n-people').textContent = contributors.filter((c) => c.status === 'Active').reduce((a, c) => a + peopleOf(c), 0);
+  $('n-people').textContent = peopleKnown() ? contributors.filter((c) => c.status === 'Active').reduce((a, c) => a + peopleOf(c), 0) : '?';
 
   const q = $('search').value.trim().toLowerCase();
   const status = $('filter').value;
