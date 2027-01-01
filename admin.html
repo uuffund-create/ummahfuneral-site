@@ -442,7 +442,7 @@
     <div class="tabs" role="tablist" aria-label="Admin sections">
       <button type="button" class="tab active" data-tab="contributors" role="tab" aria-selected="true">Contributors</button>
       <button type="button" class="tab" data-tab="donations" role="tab" aria-selected="false">Donations</button>
-      <button type="button" class="tab" data-tab="workers" role="tab" aria-selected="false">Workers</button>
+      <button type="button" class="tab" data-tab="workers" role="tab" aria-selected="false">Team</button>
     </div>
     <div class="dash-head">
       <h1>Contributors</h1>
@@ -515,10 +515,10 @@
       </div>
     </section>
     <section class="tab-off" id="workers-panel">
-      <div class="dash-head"><h1>Workers</h1></div>
-      <p class="sub">Workers log in at <a href="workers.html" target="_blank" rel="noopener">ummahfuneral.org/workers.html</a>. They see only members' names and how many there are: no contact details, cards or payments. People who withdrew are left out.</p>
+      <div class="dash-head"><h1>Team</h1></div>
+      <p class="sub">Team members log in at <a href="team.html" target="_blank" rel="noopener">ummahfuneral.org/team.html</a>. They see only fund members' names and how many there are: no contact details, cards or payments. People who withdrew are left out.</p>
       <section class="share">
-        <h2>Add a worker log-in</h2>
+        <h2>Add a team log-in</h2>
         <form id="wk-form" novalidate autocomplete="off">
           <label for="wk-email">Email for the log-in (not one that already has an account here)</label>
           <input id="wk-email" type="email" autocomplete="off">
@@ -527,8 +527,8 @@
             <input id="wk-password" type="password" autocomplete="new-password">
             <button type="button" class="pw-toggle" data-for="wk-password" aria-label="Show password">Show</button>
           </div>
-          <p class="hint">Use a different password from your admin one. Your workers will need this email and password to log in.</p>
-          <button type="submit" class="btn" id="wk-add">Create worker log-in</button>
+          <p class="hint">Use a different password from your admin one. Your team will need this email and password to log in.</p>
+          <button type="submit" class="btn" id="wk-add">Create team log-in</button>
         </form>
       </section>
       <p class="msg" id="wk-msg" role="status" hidden></p>
@@ -1893,7 +1893,7 @@ function workerRow(w) {
   remove.textContent = 'Remove';
   remove.setAttribute('aria-label', `Remove ${w.email}`);
   remove.addEventListener('click', async () => {
-    if (!window.confirm(`Remove the worker log-in ${w.email}? They won't be able to log in anymore.`)) return;
+    if (!window.confirm(`Remove the team log-in ${w.email}? They won't be able to log in anymore.`)) return;
     remove.disabled = true;
     try {
       await payApi('/admin/workers/remove', { method: 'POST', body: { uid: w.uid } });
@@ -1950,9 +1950,9 @@ async function loadWorkers() {
     const { workers } = await payApi('/admin/workers');
     $('wk-rows').replaceChildren(...workers.map(workerRow));
     $('wk-wrap').hidden = !workers.length;
-    $('wk-status').textContent = workers.length ? plural(workers.length, 'worker log-in', 'worker log-ins') : 'No worker log-ins yet.';
+    $('wk-status').textContent = workers.length ? plural(workers.length, 'team log-in', 'team log-ins') : 'No team log-ins yet.';
   } catch (err) {
-    $('wk-status').textContent = `Could not load the worker log-ins: ${err.message}`;
+    $('wk-status').textContent = `Could not load the team log-ins: ${err.message}`;
   }
 }
 
@@ -1964,7 +1964,7 @@ $('wk-form').addEventListener('submit', async (e) => {
   try {
     const made = await payApi('/admin/workers', { method: 'POST', body: { email: $('wk-email').value, password: $('wk-password').value } });
     $('wk-form').reset();
-    setMsg($('wk-msg'), `Log-in created for ${made.email}. They can log in at ummahfuneral.org/workers.html.`);
+    setMsg($('wk-msg'), `Log-in created for ${made.email}. They can log in at ummahfuneral.org/team.html.`);
     await loadWorkers();
   } catch (err) {
     setMsg($('wk-msg'), err.message, 'error');

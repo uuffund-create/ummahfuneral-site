@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Team · United Ummah Funeral Funds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; color: #e8f0ec; background: radial-gradient(900px 420px at 85% -10%, rgba(24,192,143,.16), transparent 60%), #0c1210;
+    font: 400 15px/1.5 'Plus Jakarta Sans', system-ui, -apple-system, "Segoe UI", sans-serif; }
+  button, input { font: inherit; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-bottom: 1px solid rgba(255,255,255,.09); }
+  .brand { font-weight: 800; font-size: 17px; color: #fff; }
+  .brand b { color: #18c08f; font-weight: 800; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+  .sub { margin: 0 0 20px; color: #a9bcb3; font-size: 14px; }
+  .card { max-width: 440px; margin: 0 auto; padding: 32px; border-radius: 18px; background: #141c19; border: 1px solid rgba(255,255,255,.09); }
+  label { display: block; margin: 14px 0 6px; font-size: 13px; color: #a9bcb3; }
+  input { width: 100%; padding: 11px 13px; color: #e8f0ec; background: #0f1714; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; }
+  .pw { position: relative; }
+  .pw input { padding-right: 68px; }
+  .pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 6px 8px; }
+  :focus-visible { outline: 2px solid #18c08f; outline-offset: 2px; }
+  .btn { margin-top: 20px; padding: 12px 24px; border: 0; border-radius: 10px; color: #fff; font-weight: 700; cursor: pointer; background: #0b8160; }
+  .btn:hover { background: #0d8f6a; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .link { border: 0; background: none; color: #5fe0b6; cursor: pointer; }
+  .msg { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 14px; background: rgba(255,110,90,.14); color: #ff8f80; }
+  .big { padding: 32px; border-radius: 18px; border: 1px solid rgba(24,192,143,.4); background: linear-gradient(135deg, rgba(24,192,143,.22), rgba(15,122,88,.1)); }
+  .big strong { display: block; font-size: 64px; line-height: 1.05; font-weight: 800; color: #fff; }
+  #names { list-style: none; margin: 14px 0 0; padding: 0 18px; border-radius: 18px; background: #141c19; border: 1px solid rgba(255,255,255,.09); }
+  #names li { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.09); overflow-wrap: anywhere; }
+  #names li:last-child { border-bottom: 0; }
+  #none { margin-top: 14px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">United Ummah <b>Funeral Funds</b></div>
+  <button type="button" class="link" id="signout" hidden>Sign out</button>
+</header>
+<main>
+  <p class="sub" id="view-loading">Checking your log-in…</p>
+
+  <section id="view-login" class="card" hidden>
+    <h1>Team log in</h1>
+    <p class="sub">Use the email and password the fund gave you.</p>
+    <form id="login-form" novalidate>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username">
+      <label for="password">Password</label>
+      <div class="pw">
+        <input id="password" type="password" autocomplete="current-password">
+        <button type="button" class="link" id="show-pw" aria-label="Show password">Show</button>
+      </div>
+      <p class="msg" id="login-error" role="alert" hidden></p>
+      <button type="submit" class="btn" id="login-btn">Log in</button>
+    </form>
+    <p class="sub" style="margin:18px 0 0">Forgot the password? Ask the fund administrator for a new one.</p>
+  </section>
+
+  <section id="view-overview" hidden>
+    <h1>Members</h1>
+    <p class="sub" id="updated">Loading…</p>
+    <div id="numbers" hidden>
+      <div class="big"><strong id="n-total"></strong>Total members</div>
+      <label for="search">Find a name</label>
+      <input id="search" type="search" placeholder="Type a name" autocomplete="off">
+      <ul id="names"></ul>
+      <p class="sub" id="none" hidden>No names match.</p>
+    </div>
+    <p class="msg" id="error" role="alert" hidden></p>
+    <button type="button" class="btn" id="refresh">Refresh</button>
+  </section>
+</main>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserSessionPersistence } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js';
+
+// Public web config, the same as the main site. This page never reads contributor records:
+// the server checks that this is a team log-in and sends back only members' names and the total.
+const auth = getAuth(initializeApp({
+  apiKey: 'AIzaSyBb2GsahCX-Ue8Zdze-j0sEN4Abm1g1J_4',
+  authDomain: 'united-ummah-funeral-funds.firebaseapp.com',
+  projectId: 'united-ummah-funeral-funds',
+  messagingSenderId: '783984253394',
+  appId: '1:783984253394:web:63adb7d14ac967c17ad00b'
+}));
+const API = 'https://stripe-api-783984253394.us-central1.run.app';
+const $ = (id) => document.getElementById(id);
+
+function show(name) {
+  ['loading', 'login', 'overview'].forEach((v) => { $('view-' + v).hidden = v !== name; });
+  $('signout').hidden = name !== 'overview';
+}
+function setMsg(id, text) { $(id).textContent = text || ''; $(id).hidden = !text; }
+
+let names = [];
+function renderNames() {
+  const q = $('search').value.trim().toLowerCase();
+  const found = names.filter((n) => n.toLowerCase().includes(q));
+  $('names').replaceChildren(...found.map((n) => {
+    const li = document.createElement('li');
+    li.textContent = n;
+    return li;
+  }));
+  $('names').hidden = !found.length;
+  $('none').hidden = found.length > 0 || !names.length;
+}
+
+async function load() {
+  const user = auth.currentUser;
+  if (!user) return;
+  $('refresh').disabled = true;
+  setMsg('error', '');
+  try {
+    const res = await fetch(`${API}/worker/overview`, { headers: { Authorization: `Bearer ${await user.getIdToken()}` } });
+    const data = await res.json().catch(() => ({}));
+    if (auth.currentUser !== user) return;
+    if (!res.ok) throw new Error(data.error || 'Could not load the numbers. Please try again.');
+    $('n-total').textContent = data.total.toLocaleString('en-US');
+    names = data.names;
+    renderNames();
+    $('numbers').hidden = false;
+    $('updated').textContent = `Updated ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+  } catch (err) {
+    $('numbers').hidden = true;
+    $('updated').textContent = '';
+    setMsg('error', err instanceof TypeError ? 'Could not connect. Check your internet and try again.' : err.message);
+  } finally {
+    $('refresh').disabled = false;
+  }
+}
+
+onAuthStateChanged(auth, (user) => {
+  names = [];
+  $('search').value = '';
+  renderNames();
+  $('numbers').hidden = true;
+  $('updated').textContent = 'Loading…';
+  show(user ? 'overview' : 'login');
+  if (user) load();
+});
+
+$('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  setMsg('login-error', '');
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  if (!email || !password) { setMsg('login-error', 'Please enter your email and password.'); return; }
+  $('login-btn').disabled = true;
+  try {
+    await setPersistence(auth, browserSessionPersistence); // ends when the tab is closed
+    await signInWithEmailAndPassword(auth, email, password);
+    $('password').value = '';
+  } catch (err) {
+    const code = (err && err.code) || '';
+    setMsg('login-error', code === 'auth/too-many-requests' ? 'Too many tries. Please wait a few minutes and try again.'
+      : code === 'auth/network-request-failed' ? 'Could not connect. Check your internet and try again.'
+      : 'That email or password is not right.');
+  } finally {
+    $('login-btn').disabled = false;
+  }
+});
+$('show-pw').addEventListener('click', () => {
+  const reveal = $('password').type === 'password';
+  $('password').type = reveal ? 'text' : 'password';
+  $('show-pw').textContent = reveal ? 'Hide' : 'Show';
+  $('show-pw').setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+});
+$('signout').addEventListener('click', () => signOut(auth));
+$('search').addEventListener('input', renderNames);
+$('refresh').addEventListener('click', load);
+</script>
+</body>
+</html>
