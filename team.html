@@ -35,8 +35,17 @@
   .big { padding: 32px; border-radius: 18px; border: 1px solid rgba(24,192,143,.4); background: linear-gradient(135deg, rgba(24,192,143,.22), rgba(15,122,88,.1)); }
   .big strong { display: block; font-size: 64px; line-height: 1.05; font-weight: 800; color: #fff; }
   #names { list-style: none; margin: 14px 0 0; padding: 0 18px; border-radius: 18px; background: #141c19; border: 1px solid rgba(255,255,255,.09); }
-  #names li { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.09); overflow-wrap: anywhere; }
-  #names li:last-child { border-bottom: 0; }
+  #names > li { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.09); overflow-wrap: anywhere; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .two .big { padding: 24px; }
+  .two .big strong { font-size: 52px; }
+  summary { cursor: pointer; font-weight: 700; color: #fff; }
+  summary::marker { color: #5fe0b6; }
+  .count { margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 12px; white-space: nowrap; background: #0f7a58; }
+  .single { padding-left: 17px; font-weight: 700; color: #fff; }
+  .family { list-style: none; margin: 8px 0 0; padding: 0 0 0 17px; color: #a9bcb3; }
+  .family li { padding: 4px 0; }
+  #names > li:last-child { border-bottom: 0; }
   #none { margin-top: 14px; }
 </style>
 </head>
@@ -69,7 +78,10 @@
     <h1>Members</h1>
     <p class="sub" id="updated">Loading…</p>
     <div id="numbers" hidden>
-      <div class="big"><strong id="n-total"></strong>Total members</div>
+      <div class="two">
+        <div class="big"><strong id="n-people"></strong>People covered</div>
+        <div class="big"><strong id="n-accounts"></strong>Accounts</div>
+      </div>
       <label for="search">Find a name</label>
       <input id="search" type="search" placeholder="Type a name" autocomplete="off">
       <ul id="names"></ul>
@@ -84,7 +96,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.12.0/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserSessionPersistence } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js';
 
 // Public web config, the same as the main site. This page never reads contributor records:
-// the server checks that this is a team log-in and sends back only members' names and the total.
+// the server checks that this is a team log-in and sends back only the names on each account and the totals.
 const auth = getAuth(initializeApp({
   apiKey: 'AIzaSyBb2GsahCX-Ue8Zdze-j0sEN4Abm1g1J_4',
   authDomain: 'united-ummah-funeral-funds.firebaseapp.com',
@@ -101,17 +113,38 @@ function show(name) {
 }
 function setMsg(id, text) { $(id).textContent = text || ''; $(id).hidden = !text; }
 
-let names = [];
+let accounts = [];
 function renderNames() {
   const q = $('search').value.trim().toLowerCase();
-  const found = names.filter((n) => n.toLowerCase().includes(q));
-  $('names').replaceChildren(...found.map((n) => {
+  const has = (n) => n.toLowerCase().includes(q);
+  const found = accounts.filter((a) => has(a.name) || a.members.some(has));
+  $('names').replaceChildren(...found.map((a) => {
     const li = document.createElement('li');
-    li.textContent = n;
+    if (!a.members.length) {
+      li.className = 'single';
+      li.textContent = a.name;
+      return li;
+    }
+    const box = document.createElement('details');
+    box.open = !!q && a.members.some(has); // show the family when the search found one of them
+    const top = document.createElement('summary');
+    const count = document.createElement('span');
+    count.className = 'count';
+    count.textContent = `${a.members.length + 1} people`;
+    top.append(a.name, count);
+    const family = document.createElement('ul');
+    family.className = 'family';
+    family.append(...a.members.map((n) => {
+      const person = document.createElement('li');
+      person.textContent = n || '(name not given)';
+      return person;
+    }));
+    box.append(top, family);
+    li.append(box);
     return li;
   }));
   $('names').hidden = !found.length;
-  $('none').hidden = found.length > 0 || !names.length;
+  $('none').hidden = found.length > 0 || !accounts.length;
 }
 
 async function load() {
@@ -123,9 +156,10 @@ async function load() {
     const res = await fetch(`${API}/worker/overview`, { headers: { Authorization: `Bearer ${await user.getIdToken()}` } });
     const data = await res.json().catch(() => ({}));
     if (auth.currentUser !== user) return;
-    if (!res.ok) throw new Error(data.error || 'Could not load the numbers. Please try again.');
-    $('n-total').textContent = data.total.toLocaleString('en-US');
-    names = data.names;
+    if (!res.ok || !Array.isArray(data.accounts)) throw new Error(data.error || 'Could not load the numbers. Please try again.');
+    $('n-people').textContent = data.people.toLocaleString('en-US');
+    $('n-accounts').textContent = data.accounts.length.toLocaleString('en-US');
+    accounts = data.accounts;
     renderNames();
     $('numbers').hidden = false;
     $('updated').textContent = `Updated ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
@@ -139,7 +173,7 @@ async function load() {
 }
 
 onAuthStateChanged(auth, (user) => {
-  names = [];
+  accounts = [];
   $('search').value = '';
   renderNames();
   $('numbers').hidden = true;
