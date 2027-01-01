@@ -41,7 +41,7 @@
 //   POST /admin/workers            admin only: makes a log-in for a worker
 //   POST /admin/workers/password   admin only: gives a worker's log-in a new password
 //   POST /admin/workers/remove     admin only: removes a worker's log-in
-//   GET  /worker/overview          worker: members' names and how many there are, nothing else
+//   GET  /worker/overview          worker: the names on each account and the totals, nothing else
 //   POST /admin/remove-member      admin only: takes one person off a contributor's account
 //                                  (also added to their "changes" list, as done by the fund)
 //
@@ -2106,7 +2106,7 @@ async function adminDeleteContributor(mode, req) {
 // ---- workers' log-ins -------------------------------------------------
 // A worker's log-in is an ordinary Firebase log-in that this server has marked with
 // { worker: true }. Only this server can add that mark. The Firestore rules give it no
-// access to contributor records; all it can get is the names and total from GET /worker/overview.
+// access to contributor records; all it can get is the names and totals from GET /worker/overview.
 
 const WORKERS_DOWN = 'Could not reach the log-in system just now. Please try again in a few minutes.';
 
@@ -2217,10 +2217,30 @@ async function adminRemoveWorker(_mode, req) {
   return { email: account.email || '' };
 }
 
-// Names and the total only. Firestore is asked for nothing but the name and status, so
-// contact details, dates of birth, family members and payments never leave it. People who
-// withdrew are not members anymore, so they are left out. The log-in is looked up each
-// time, so removing a worker shuts them out straight away.
+// Every contributor's Stripe customer, by Firebase login id. Only reads: unlike
+// contributorCards, it never looks at or changes saved cards.
+async function householdCustomers(mode) {
+  const byUid = {};
+  let startingAfter;
+  for (let page = 0; page < 20; page += 1) {
+    const list = await stripe(mode, 'GET', '/customers', { limit: 100, starting_after: startingAfter });
+    for (const customer of list.data) {
+      const uid = customer.metadata && customer.metadata.firebaseUID;
+      if (!uid) continue;
+      // If someone has two, use the one with a card, the same as the admin page.
+      const hasCard = !!(customer.invoice_settings && customer.invoice_settings.default_payment_method);
+      if (hasCard || !byUid[uid]) byUid[uid] = customer;
+    }
+    if (!list.has_more || !list.data.length) break;
+    startingAfter = list.data[list.data.length - 1].id;
+  }
+  return byUid;
+}
+
+// The names on each account (the contributor and their family) and the totals. Nothing
+// else is sent: no contact details, dates of birth, relationships, cards or payments.
+// People who withdrew are not members anymore, so they are left out. The log-in is looked
+// up each time, so removing a worker shuts them out straight away.
 async function workerOverview(_mode, req) {
   const user = await requireUser(req);
   if (tooMany(`worker:${user.uid}`, 60, 10 * 60 * 1000)) throw httpError(429, 'Please wait a few minutes and try again.');
@@ -2231,13 +2251,23 @@ async function workerOverview(_mode, req) {
       select: { fields: [{ fieldPath: 'firstName' }, { fieldPath: 'lastName' }, { fieldPath: 'status' }] }
     }
   });
-  const names = (Array.isArray(rows) ? rows : [])
+  const customers = await householdCustomers('live');
+  const accounts = (Array.isArray(rows) ? rows : [])
     .filter((row) => row && row.document)
-    .map((row) => fieldsOf(row.document.fields))
+    .map((row) => ({ uid: String(row.document.name || '').split('/').pop(), ...fieldsOf(row.document.fields) }))
     .filter((c) => c.status !== 'Withdrawn')
-    .map((c) => cleanText([c.firstName, c.lastName].filter(Boolean).join(' '), 200) || '(no name)')
-    .sort((x, y) => x.localeCompare(y, 'en', { sensitivity: 'base' }));
-  return { total: names.length, names };
+    .map((c) => {
+      const members = membersOn(customers[c.uid]).map((m) => m.name);
+      return { name: cleanText([c.firstName, c.lastName].filter(Boolean).join(' '), 200) || '(no name)', members };
+    })
+    .sort((x, y) => x.name.localeCompare(y.name, 'en', { sensitivity: 'base' }));
+  return {
+    people: accounts.reduce((n, a) => n + 1 + a.members.length, 0),
+    accounts,
+    // For a copy of the team page opened before family names were added.
+    total: accounts.length,
+    names: accounts.map((a) => a.name)
+  };
 }
 
 const ROUTES = {
