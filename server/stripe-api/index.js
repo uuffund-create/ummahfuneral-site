@@ -2127,7 +2127,7 @@ async function identity(method, path, body) {
     const reason = String((data.error && data.error.message) || res.status);
     console.error(`log-ins ${method} ${path || '/'}:`, res.status, reason);
     if (/^(EMAIL_EXISTS|DUPLICATE_EMAIL)/.test(reason)) {
-      throw httpError(409, 'That email already has a log-in on the site. Please use a different email for your workers.');
+      throw httpError(409, 'That email already has a log-in on the site. Please use a different email for your team.');
     }
     if (/^(WEAK_PASSWORD|PASSWORD_DOES_NOT_MEET)/.test(reason)) throw httpError(400, 'Please choose a stronger password.');
     if (/^INVALID_EMAIL/.test(reason)) throw httpError(400, 'Please enter a valid email address.');
@@ -2160,9 +2160,9 @@ function workerPassword(value) {
 // routes can never touch a contributor or the administrator.
 async function workerFrom(body) {
   const uid = body && typeof body.uid === 'string' ? body.uid : '';
-  if (!UID_OK.test(uid)) throw httpError(400, 'Missing worker log-in.');
+  if (!UID_OK.test(uid)) throw httpError(400, 'Missing team log-in.');
   const account = await findLogin(uid);
-  if (!isWorker(account)) throw httpError(404, 'That worker log-in was not found.');
+  if (!isWorker(account)) throw httpError(404, 'That team log-in was not found.');
   return account;
 }
 
@@ -2188,7 +2188,7 @@ async function adminAddWorker(_mode, req) {
   const body = req.body || {};
   const email = cleanEmail(body.email);
   if (!email) throw httpError(400, 'Please enter a valid email address.');
-  if (email === ADMIN_EMAIL) throw httpError(400, 'That is the admin email. Please use a different email for your workers.');
+  if (email === ADMIN_EMAIL) throw httpError(400, 'That is the admin email. Please use a different email for your team.');
   const password = workerPassword(body.password);
   const made = await identity('POST', '', { email, password });
   if (!made.localId) throw httpError(502, WORKERS_DOWN);
@@ -2224,7 +2224,7 @@ async function adminRemoveWorker(_mode, req) {
 async function workerOverview(_mode, req) {
   const user = await requireUser(req);
   if (tooMany(`worker:${user.uid}`, 60, 10 * 60 * 1000)) throw httpError(429, 'Please wait a few minutes and try again.');
-  if (!isWorker(await findLogin(user.uid))) throw httpError(403, 'This log-in is not a worker log-in.');
+  if (!isWorker(await findLogin(user.uid))) throw httpError(403, 'This log-in is not a team log-in.');
   const rows = await firestore('POST', ':runQuery', {
     structuredQuery: {
       from: [{ collectionId: 'contributors' }],
