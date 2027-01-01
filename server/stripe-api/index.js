@@ -37,6 +37,11 @@
 //                                  remove someone, or change a relationship). Names can't
 //                                  be changed once saved. Each change is added, with its
 //                                  date, to the "changes" list on their record
+//   GET  /admin/workers            admin only: the workers' log-ins
+//   POST /admin/workers            admin only: makes a log-in for a worker
+//   POST /admin/workers/password   admin only: gives a worker's log-in a new password
+//   POST /admin/workers/remove     admin only: removes a worker's log-in
+//   GET  /worker/overview          worker: members' names and how many there are, nothing else
 //   POST /admin/remove-member      admin only: takes one person off a contributor's account
 //                                  (also added to their "changes" list, as done by the fund)
 //
@@ -2098,7 +2103,149 @@ async function adminDeleteContributor(mode, req) {
   return done;
 }
 
+// ---- workers' log-ins -------------------------------------------------
+// A worker's log-in is an ordinary Firebase log-in that this server has marked with
+// { worker: true }. Only this server can add that mark. The Firestore rules give it no
+// access to contributor records; all it can get is the names and total from GET /worker/overview.
+
+const WORKERS_DOWN = 'Could not reach the log-in system just now. Please try again in a few minutes.';
+
+async function identity(method, path, body) {
+  const token = await googleAccessToken();
+  let res;
+  try {
+    res = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${PROJECT_ID}/accounts${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch (_) {
+    throw httpError(503, WORKERS_DOWN);
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const reason = String((data.error && data.error.message) || res.status);
+    console.error(`log-ins ${method} ${path || '/'}:`, res.status, reason);
+    if (/^(EMAIL_EXISTS|DUPLICATE_EMAIL)/.test(reason)) {
+      throw httpError(409, 'That email already has a log-in on the site. Please use a different email for your workers.');
+    }
+    if (/^(WEAK_PASSWORD|PASSWORD_DOES_NOT_MEET)/.test(reason)) throw httpError(400, 'Please choose a stronger password.');
+    if (/^INVALID_EMAIL/.test(reason)) throw httpError(400, 'Please enter a valid email address.');
+    throw httpError(502, WORKERS_DOWN);
+  }
+  return data;
+}
+
+function isWorker(account) {
+  if (!account || account.disabled) return false;
+  try {
+    return JSON.parse(account.customAttributes || '{}').worker === true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function findLogin(uid) {
+  const data = await identity('POST', ':lookup', { localId: [uid] });
+  return (data.users && data.users[0]) || null;
+}
+
+function workerPassword(value) {
+  const password = typeof value === 'string' ? value : '';
+  if (password.length < 8 || password.length > 128) throw httpError(400, 'Please use a password of 8 to 128 characters.');
+  return password;
+}
+
+// The worker log-in an admin request is about. Refuses anyone else's log-in, so these
+// routes can never touch a contributor or the administrator.
+async function workerFrom(body) {
+  const uid = body && typeof body.uid === 'string' ? body.uid : '';
+  if (!UID_OK.test(uid)) throw httpError(400, 'Missing worker log-in.');
+  const account = await findLogin(uid);
+  if (!isWorker(account)) throw httpError(404, 'That worker log-in was not found.');
+  return account;
+}
+
+async function adminWorkers(_mode, req) {
+  await requireAdmin(req);
+  const workers = [];
+  let next = '';
+  do {
+    const page = await identity('GET', `:batchGet?maxResults=1000${next ? `&nextPageToken=${encodeURIComponent(next)}` : ''}`);
+    for (const u of page.users || []) {
+      if (isWorker(u)) {
+        workers.push({ uid: u.localId, email: u.email || '', createdAt: Number(u.createdAt) || 0, lastLoginAt: Number(u.lastLoginAt) || 0 });
+      }
+    }
+    next = page.nextPageToken || '';
+  } while (next);
+  workers.sort((a, b) => a.createdAt - b.createdAt);
+  return { workers };
+}
+
+async function adminAddWorker(_mode, req) {
+  await requireAdmin(req);
+  const body = req.body || {};
+  const email = cleanEmail(body.email);
+  if (!email) throw httpError(400, 'Please enter a valid email address.');
+  if (email === ADMIN_EMAIL) throw httpError(400, 'That is the admin email. Please use a different email for your workers.');
+  const password = workerPassword(body.password);
+  const made = await identity('POST', '', { email, password });
+  if (!made.localId) throw httpError(502, WORKERS_DOWN);
+  try {
+    await identity('POST', ':update', { localId: made.localId, customAttributes: JSON.stringify({ worker: true }) });
+  } catch (err) {
+    // Don't leave a half-made log-in behind, or the email could not be used again.
+    await identity('POST', ':delete', { localId: made.localId }).catch(() => {});
+    throw err;
+  }
+  return { uid: made.localId, email };
+}
+
+async function adminWorkerPassword(_mode, req) {
+  await requireAdmin(req);
+  const password = workerPassword((req.body || {}).password);
+  const account = await workerFrom(req.body);
+  await identity('POST', ':update', { localId: account.localId, password });
+  return { email: account.email || '' };
+}
+
+async function adminRemoveWorker(_mode, req) {
+  await requireAdmin(req);
+  const account = await workerFrom(req.body);
+  await identity('POST', ':delete', { localId: account.localId });
+  return { email: account.email || '' };
+}
+
+// Names and the total only. Firestore is asked for nothing but the name and status, so
+// contact details, dates of birth, family members and payments never leave it. People who
+// withdrew are not members anymore, so they are left out. The log-in is looked up each
+// time, so removing a worker shuts them out straight away.
+async function workerOverview(_mode, req) {
+  const user = await requireUser(req);
+  if (tooMany(`worker:${user.uid}`, 60, 10 * 60 * 1000)) throw httpError(429, 'Please wait a few minutes and try again.');
+  if (!isWorker(await findLogin(user.uid))) throw httpError(403, 'This log-in is not a worker log-in.');
+  const rows = await firestore('POST', ':runQuery', {
+    structuredQuery: {
+      from: [{ collectionId: 'contributors' }],
+      select: { fields: [{ fieldPath: 'firstName' }, { fieldPath: 'lastName' }, { fieldPath: 'status' }] }
+    }
+  });
+  const names = (Array.isArray(rows) ? rows : [])
+    .filter((row) => row && row.document)
+    .map((row) => fieldsOf(row.document.fields))
+    .filter((c) => c.status !== 'Withdrawn')
+    .map((c) => cleanText([c.firstName, c.lastName].filter(Boolean).join(' '), 200) || '(no name)')
+    .sort((x, y) => x.localeCompare(y, 'en', { sensitivity: 'base' }));
+  return { total: names.length, names };
+}
+
 const ROUTES = {
+  'GET /admin/workers': adminWorkers,
+  'POST /admin/workers': adminAddWorker,
+  'POST /admin/workers/password': adminWorkerPassword,
+  'POST /admin/workers/remove': adminRemoveWorker,
+  'GET /worker/overview': workerOverview,
   'POST /account': saveAccount,
   'POST /admin/remove-member': adminRemoveMember,
   'POST /admin/delete-contributor': adminDeleteContributor,
@@ -2120,7 +2267,8 @@ const ROUTES = {
   'POST /report': submitReport
 };
 // Routes that don't use a payment mode (reminders run both modes at once).
-const NO_MODE = new Set(['POST /tasks/reminders', 'POST /report']);
+const NO_MODE = new Set(['POST /tasks/reminders', 'POST /report', 'GET /admin/workers', 'POST /admin/workers',
+  'POST /admin/workers/password', 'POST /admin/workers/remove', 'GET /worker/overview']);
 
 async function handler(req, res) {
   const origin = (req.get && req.get('origin')) || '';
